@@ -62,25 +62,36 @@ class ValidatorCaixa:
 
     def retorno(self, caixa) -> dict:
         return {"caixa": caixa}
+
+    def validar_busca(self, caixa_id):
+        caixa = self.caixa_repository.buscar_caixa_id(caixa_id)
+
+        return {
+            "status": 404,
+            "erro": "Caixa não encontrado"
+        } if caixa is None else self.retorno(caixa)
     
     def validar_status_abertura_caixa(self, caixa_id: int) -> dict | None:
-        buscar_caixa = self.caixa_repository.buscar_caixa_id(caixa_id)
+        caixa_buscado = self.validar_busca(caixa_id)
 
-    
-        if buscar_caixa['status'] == StatusCaixa.ABERTO: return {   
+        if "erro" in caixa_buscado: return caixa_buscado
+
+        if caixa_buscado['caixa']['status'] == StatusCaixa.ABERTO: return {   
             "status": 400,
-            "erro": f"O caixa {buscar_caixa['caixa_id']} já está aberto"
+            "erro": f"O caixa {caixa_buscado['caixa']['caixa_id']} já está aberto"
         }
 
-        return self.retorno(buscar_caixa)
+        return caixa_buscado
 
 
     def validar_status_fechamento_caixa(self, caixa_id: int):
-        buscar_caixa = self.caixa_repository.buscar_caixa_id(caixa_id)
+        caixa_buscado = self.validar_busca(caixa_id)
 
-        if buscar_caixa['status'] == StatusCaixa.FECHADO: return {
+        if "erro" in caixa_buscado: return caixa_buscado
+
+        if caixa_buscado['caixa']['status'] == StatusCaixa.FECHADO: return {
             "status": 400,
-            "erro": f"Caixa {buscar_caixa['caixa_id']} está fechado"
+            "erro": f"Caixa {caixa_buscado['caixa']['caixa_id']} está fechado"
         }
 
-        return self.retorno(buscar_caixa)
+        return caixa_buscado

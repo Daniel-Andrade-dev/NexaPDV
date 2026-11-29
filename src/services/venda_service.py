@@ -60,7 +60,7 @@ class VendaService:
                 item["codigo_produto"]
             )
 
-            if "erro" in buscar_produto: return buscar_produto
+            if buscar_produto is None: return {"status": 404, "erro": "Produto não encontrado"}
 
             if buscar_produto['status'] == StatusProduto.INATIVO:
                 return {

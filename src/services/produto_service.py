@@ -52,8 +52,11 @@ class ProdutoService:
         buscar_produto = self.produto_repository.buscar_produto(produto.codigo_produto)
         validator = self.validor_type.validar_valores_int(produto.preco_unitario_centavos)
 
-        if "erro" in buscar_produto:
-            return buscar_produto
+        if buscar_produto is None: return {
+            "status": 404,
+            "erro": "Produto não encontrado"
+        }
+        
 
         if not Validator.validar_campos([
             produto.nome_produto,
@@ -87,10 +90,12 @@ class ProdutoService:
     def deletar_produto(self, codigo_produto: int) -> dict | bool:
         buscar_produto = self.produto_repository.buscar_produto(codigo_produto)
 
-        if "erro" in buscar_produto:
-            return buscar_produto
+        if buscar_produto is None: return {
+            "status": 404,
+            "erro": "Produto não encontrado"
+        }
         
-        return self.produto_repository.deletar_produto(buscar_produto['codigo'])
+        return self.produto_repository.deletar_produto(buscar_produto['codigo_produto'])
 
     def retorno_estoque(self, codigo_produto: int, venda_inicida: VendaIniciada) -> dict:
         buscar_produto = self.produto_repository.buscar_produto(codigo_produto)
