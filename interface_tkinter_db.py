@@ -1,6 +1,6 @@
 """Interface gráfica (tkinter) para o controle do banco do NexaPDV.
 
-Reproduz o mesmo menu do terminal em api/database/connections.py:
+Reproduz o mesmo menu do terminal em src/database/connections.py:
   1 - Criar tabelas
   2 - Deletar banco
   0 - Sair
@@ -12,7 +12,7 @@ from contextlib import redirect_stdout
 from datetime import datetime
 from tkinter import messagebox, scrolledtext, ttk
 
-from api.database.connections import ConnectionDataBase
+from src.database.connections import ConnectionDataBase
 
 
 class Cores:

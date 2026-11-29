@@ -1,13 +1,13 @@
 from flask import Flask
 from flask_cors import CORS
 
-from api.routes.caixa_routes import caixa_bp
-from api.routes.categoria_routes import categoria_bp
-from api.routes.produto_routes import produto_bp
-from api.routes.venda_routes import venda_bp
-from api.routes.relatorio_venda_routes import relatorio_venda_bp
-from api.routes.relatorio_produto_routes import relatorio_produto_bp
-from api.routes.relatorio_caixas_routes import relatorio_caixas_bp
+from src.routes.caixa_routes import caixa_bp
+from src.routes.categoria_routes import categoria_bp
+from src.routes.produto_routes import produto_bp
+from src.routes.venda_routes import venda_bp
+from src.routes.relatorio_venda_routes import relatorio_venda_bp
+from src.routes.relatorio_produto_routes import relatorio_produto_bp
+from src.routes.relatorio_caixas_routes import relatorio_caixas_bp
 
 BLUEPRINTS = [
     caixa_bp,
