@@ -107,7 +107,6 @@ class VendaService:
         carrinho_obj.limpar_carrinho()
         response.append({
             "sucesso": True,
-            "msg": "Venda iniciada com sucesso",
             "carrinho": response_carrinho,
             "venda": resultado_repository,
         })

@@ -1,7 +1,6 @@
-from src.models.venda.venda import VendaIniciada, VendaFinalizada
+from src.models.venda.venda import VendaFinalizada
 from src.database.connections import ConnectionDataBase
 from src.enums.status_venda import StatusVenda
-from src.decorators.time_func import medir_tempo_execucao
 from src.decorators.errors import verificar_erros_banco
 
 class VendaRepository:
@@ -44,9 +43,11 @@ class VendaRepository:
                     "venda_iniciada_id": venda_iniciada_id,
                     "iniciada_em": f"{item['data_iniciada']}T{item['horario_iniciada']}",
                     "status": item['status_venda'],
-                    "desconto_centavos": desconto_centavos,
-                    "subtotal_centavos": subtotal_centavos,
-                    "valor_total_centavos": valor_total_centavos
+                    "valores": {
+                        "desconto_centavos": desconto_centavos,
+                        "subtotal_centavos": subtotal_centavos,
+                        "valor_total_centavos": valor_total_centavos      
+                    }
                 }
 
     @verificar_erros_banco
@@ -110,13 +111,13 @@ class VendaRepository:
 
             return {
                 "venda_finalizada_id": venda_finalizada_id,
+                "status_venda_finalizada": venda.status,
                 "finalizada_em": f"{data}T{horario}",
                 "pagamento": {
                     "forma": venda.forma_pagamento,
                     "valor_pago_centavos": venda.valor_pago_centavos,
                     "troco_centavos": troco_centavos
                 },
-                "status_venda_finalizada": venda.status,
             }
 
     # A função e usada para exibir os produtos comprados no comprovante

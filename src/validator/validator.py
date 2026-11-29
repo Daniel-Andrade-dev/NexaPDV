@@ -63,7 +63,7 @@ class ValidatorCaixa:
     def retorno(self, caixa) -> dict:
         return {"caixa": caixa}
 
-    def validar_busca(self, caixa_id):
+    def validar_busca(self, caixa_id) -> dict:
         caixa = self.caixa_repository.buscar_caixa_id(caixa_id)
 
         return {
@@ -84,7 +84,7 @@ class ValidatorCaixa:
         return caixa_buscado
 
 
-    def validar_status_fechamento_caixa(self, caixa_id: int):
+    def validar_status_fechamento_caixa(self, caixa_id: int) -> dict:
         caixa_buscado = self.validar_busca(caixa_id)
 
         if "erro" in caixa_buscado: return caixa_buscado

@@ -9,8 +9,8 @@ class VendaResponseFormat:
         return [
             {
                 "sucesso": response['sucesso'],
+                "msg": "Venda iniciada com sucesso",
                 "itens":response['carrinho'],
-                "msg": response['msg'],
                 "venda":response['venda']
             }
             for response in response_api
@@ -34,9 +34,9 @@ class VendaResponseFormat:
         return [
             {
                 "sucesso": True,
-                "venda": response['venda'],
                 "comprovante": response['msg_comprovante']['msg'],
-                "resgistro_caixa": response['resultado_pagamento_caixa']['msg']
+                "resgistro_caixa": response['resultado_pagamento_caixa']['msg'],
+                "venda": response['venda']
             }
             for response in response_api
         ]
