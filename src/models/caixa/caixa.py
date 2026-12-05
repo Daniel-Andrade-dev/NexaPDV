@@ -12,7 +12,16 @@ class Caixa:
     data_aberto: datetime
     status: StatusCaixa = StatusCaixa.FECHADO
 
-
+    @classmethod
+    def from_dict(cls, dados: dict, caixa_id: int) -> Caixa:
+        return cls(
+            caixa_id=caixa_id or dados['caixa_id'],
+            valor_inicial_centavos=dados['valor_inicial_centavos'],
+            horario_aberto=dados['horario_aberto'],
+            data_aberto=dados['data_aberto'],
+            status=dados['status']
+        )
+    
 @dataclass
 class PagamentosCaixa:
     pagamento_id: int 
@@ -21,6 +30,15 @@ class PagamentosCaixa:
     valor_total_venda_centavos: int
     valor_pago_centavos: int
 
+    @classmethod
+    def from_dict(cls, dados: dict, pagamento_id: int):
+        return cls(
+            pagamento_id=pagamento_id or dados['pagamento_id'],
+            caixa_id=dados['caixa_id'],
+            forma_pagamento=dados['forma_pagamento'],
+            valor_total_venda_centavos=dados['valor_total_venda_centavos'],
+            valor_pago_centavos=dados['valor_pago_centavos']
+        )
 
 @dataclass
 class FechamentosCaixa:
