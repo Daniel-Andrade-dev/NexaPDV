@@ -14,10 +14,25 @@ from src.repository.venda_repository import VendaRepository
 from src.decorators.time_func import medir_tempo_execucao
 from src.validator.validator import Validator, ValidatorVenda, ValidatorCaixa
 from src.services.carrinho import Carrinho
+from src.funcs.erros_retornados import temErros
 from datetime import datetime
 import qrcode
 import base64
 import io
+
+"""
+Melhorias para ser feitas
+
+
+1 - Instancia das classes como (Classe PagementoCaixa, VendaIniciada, VendaFinalizada e Caixa) [X]
+2 - Atributos do construtor 
+3 - Adicionar classmethods para instancia das classes [X]
+4 - Melhorar as verificações de erros ao chamar uma função que retorno sucesso ou um erro [X]
+
+Bonus
+1 - Adicionar uma função para verificar se a erros [X]
+"""
+
 
 class VendaService:
  
@@ -46,45 +61,35 @@ class VendaService:
 
         validator_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
         carrinho_obj = Carrinho() # []
+        verificar_carrinho = carrinho_obj.verificar_carrinho(itens_vendas)
         response = []
 
-        if "erro" in validator_caixa: return validator_caixa
-
-        if not itens_vendas: return {
-            "status": 400,
-            "erro": "Informe pelo menos um item ao carrinho"
-        }
+        if temErros(validator_caixa): return validator_caixa
+        if temErros(verificar_carrinho): return verificar_carrinho
 
         for item in itens_vendas:
-            buscar_produto = self.produto_service.buscar_produto(
+
+            dados_produto = self.produto_service.buscar_produto(
                 item["codigo_produto"]
             )
 
-            if buscar_produto is None: return {"status": 404, "erro": "Produto não encontrado"}
+            if temErros(dados_produto): return dados_produto
 
-            if buscar_produto['status'] == StatusProduto.INATIVO:
+            if dados_produto['status'] == StatusProduto.INATIVO:
                 return {
                     "status": 400,
-                    "erro": f"Produto {buscar_produto['nome_produto']} está inativo no estoque"
+                    "erro": f"Produto {dados_produto['nome_produto']} está inativo no estoque"
                 }
             
             baixa_estoque = self.produto_service.baixa_estoque(
-                buscar_produto['codigo_produto'], 
+                dados_produto['codigo_produto'], 
                 item['venda_obj']
             )
 
-            if isinstance(baixa_estoque, dict) and "erro" in baixa_estoque: return baixa_estoque
-            
-            produto_obj = Produto(
-                codigo_produto=buscar_produto['codigo_produto'],
-                categoria_id=buscar_produto['categoria_id'],
-                nome_produto=buscar_produto['nome_produto'],
-                preco_unitario_centavos=buscar_produto['preco_unitario_centavos'],
-                estoque=buscar_produto['estoque'],
-                status=buscar_produto['status']
-            )
+            if temErros(baixa_estoque): return baixa_estoque
 
-            carrinho_obj.adicionar_ao_carrinho(item['venda_obj'], produto_obj)
+            produto = Produto.from_dict(dados_produto)
+            carrinho_obj.adicionar_ao_carrinho(item['venda_obj'], produto)
         
         subtotal_centavos = carrinho_obj.obter_valor_total_carrinho()
         desconto_centavos = Desconto.aplicar_desconto(subtotal_centavos) 
@@ -97,13 +102,11 @@ class VendaService:
             valor_total_centavos
         ) 
 
-        if isinstance(resultado_repository, dict) and "erro" in resultado_repository: return resultado_repository
+        if temErros(resultado_repository): return resultado_repository
         
         response_carrinho = CarrinhoResponseFormat.response_api_carrinho(carrinho_obj.itens)
-        inserir_itens = self.venda_repository.inserir_itens_venda(carrinho_obj.itens, resultado_repository['venda_iniciada_id'])
-
-        if isinstance(inserir_itens, dict) and "erro" in inserir_itens: return inserir_itens
-
+        
+        self.venda_repository.inserir_itens_venda(carrinho_obj.itens, resultado_repository['venda_iniciada_id'])
         carrinho_obj.limpar_carrinho()
         response.append({
             "sucesso": True,
@@ -119,20 +122,15 @@ class VendaService:
         validator_venda = self.validar_status.validar_status_venda_cancelada(venda_iniciada_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
 
-        if "erro" in validator_venda: return validator_venda
+        if temErros(validator_venda): return validator_venda    
 
         if not itens: return {
             "status": 404,
             "erro": f"Não há itens na venda ID {validator_venda['venda_iniciada']['venda_iniciada_id']}"
         }
 
-        venda_iniciada = VendaIniciada(
-            venda_iniciada_id=validator_venda['venda_iniciada']['venda_iniciada_id'],
-            quantidade_venda=validator_venda['venda_iniciada']['quantidade_venda'],
-            horario_iniciada=validator_venda['venda_iniciada']['horario_iniciada'],
-            data_iniciada=validator_venda['venda_iniciada']['data_iniciada'],
-            status=validator_venda['venda_iniciada']['status']
-        )
+        dados_venda = validator_venda['venda_iniciada']
+        venda_iniciada = VendaIniciada.from_dict(dados_venda, venda_iniciada_id)
 
         response_produto = []
         for item in itens:
@@ -144,32 +142,27 @@ class VendaService:
             response_produto.append(response)
             
         return {
-            "resultado_venda_cancelada": self.venda_repository.cancelar_venda(validator_venda['venda_iniciada']['venda_iniciada_id']),
+            "resultado_venda_cancelada": self.venda_repository.cancelar_venda(dados_venda['venda_iniciada_id']),
             "resultado_produto": response_produto
         }
 
     @medir_tempo_execucao
-    def finalizar_venda(
-            self,
-            caixa_id: int,
-            venda_finalizada: VendaFinalizada, 
-            venda_iniciada_id: int, 
-            valor_dinheiro=None
-        ) -> dict | None:
+    def finalizar_venda(self,caixa_id: int, venda_finalizada: VendaFinalizada, venda_iniciada_id: int, valor_dinheiro: int = 0) -> dict | None:
 
         validator_venda = self.validar_status.validar_status(venda_iniciada_id)
         validator_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
-        buscar_itens_venda = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
+        itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
         forma_pagamento_invalido = PagamentoInvalido().verificar_pagamento_invalido(venda_finalizada.forma_pagamento)
+
         response = []
 
-        if "erro" in validator_caixa: return validator_caixa
+        for resultado in (validator_venda, validator_caixa, itens, forma_pagamento_invalido):
+            if temErros(resultado):
+                return resultado
 
-        if "erro" in validator_venda: return validator_venda
-
-        if isinstance(forma_pagamento_invalido, dict) and "erro" in forma_pagamento_invalido:
-            return forma_pagamento_invalido
-
+        dados_venda = validator_venda['venda_iniciada']
+        dados_caixa = validator_caixa['caixa']
+        
         troco_centavos = 0
         if venda_finalizada.forma_pagamento == FormaPagamentos.DINHEIRO:
             if not Validator.validar_negativos([valor_dinheiro]):return {
@@ -178,58 +171,43 @@ class VendaService:
             }
                        
             troco_centavos = self.calcular_troco_e_verificar(
-                validator_venda['venda_iniciada']['valor_total_centavos'],
+                dados_venda['valor_total_centavos'],
                 valor_dinheiro
             )
 
-            if isinstance(troco_centavos, dict) and "erro" in troco_centavos:
-                return troco_centavos
+            if temErros(troco_centavos): return troco_centavos
 
-        caixa = Caixa(
-            caixa_id=validator_caixa['caixa']['caixa_id'],
-            valor_inicial_centavos=validator_caixa['caixa']['valor_inicial_centavos'],
-            horario_aberto=validator_caixa['caixa']['horario_aberto'],
-            data_aberto=validator_caixa['caixa']['data_aberto'],
-            status=validator_caixa['caixa']['status']
-        )
-
-        venda_iniciada = VendaIniciada(
-            venda_iniciada_id=venda_iniciada_id,
-            quantidade_venda=validator_venda['venda_iniciada']['quantidade_venda'],
-            horario_iniciada=validator_venda['venda_iniciada']['horario_iniciada'],
-            data_iniciada=validator_venda['venda_iniciada']['data_iniciada'],
-            status=validator_venda['venda_iniciada']['status']
-        )
+        caixa = Caixa.from_dict(dados_caixa, caixa_id)
+        venda_iniciada = VendaIniciada.from_dict(dados_venda, venda_iniciada_id)
 
         resultado_repository = self.venda_repository.finalizar_venda(
             venda=venda_finalizada,
-            valor_total_centavos=validator_venda['venda_iniciada']['valor_total_centavos'],
+            valor_total_centavos=dados_venda['valor_total_centavos'],
             troco_centavos=troco_centavos,
             horario=datetime.now().strftime("%H:%M"),
             data=datetime.now().strftime("%Y-%m-%d")
         )
 
-        if "erro" in resultado_repository:
-            return resultado_repository
+        if temErros(resultado_repository): return resultado_repository
 
         pagamentos_caixa = PagamentosCaixa(
             pagamento_id=None,
-            caixa_id=validator_caixa['caixa']['caixa_id'],
+            caixa_id=dados_caixa['caixa_id'],
             forma_pagamento=resultado_repository['pagamento']['forma'],
-            valor_total_venda_centavos=validator_venda['venda_iniciada']['valor_total_centavos'],
+            valor_total_venda_centavos=dados_venda['valor_total_centavos'],
             valor_pago_centavos=resultado_repository['pagamento']['valor_pago_centavos']
         )
-
+        
         registro_caixa = self.caixa_service.inserir_pagamentos_caixa(caixa, pagamentos_caixa, troco_centavos)
         status_venda_iniciada = self.venda_repository.atualizar_status_venda(venda_iniciada_id)
 
         comprovante = self.comprovante.modelo_comprovante(
-            itens=buscar_itens_venda,
+            itens=itens,
             troco_centavos=troco_centavos,
-            subtotal_centavos=validator_venda['venda_iniciada']['subtotal_centavos'],
-            desconto_centavos=validator_venda['venda_iniciada']['desconto_centavos'],
+            subtotal_centavos=dados_venda['subtotal_centavos'],
+            desconto_centavos=dados_venda['desconto_centavos'],
             venda_iniciada=venda_iniciada,
-            valor_total_centavos=validator_venda['venda_iniciada']['valor_total_centavos'],
+            valor_total_centavos=dados_venda['valor_total_centavos'],
             venda_finalizada=venda_finalizada
         )
 
@@ -266,29 +244,15 @@ class VendaService:
         forma_pagamento_invalido_pix = PagamentoInvalido().verificar_pagamento_pix_invalido(venda_finalizada.forma_pagamento)
         response = []
 
-        if "erro" in validator_caixa: return validator_caixa
-        if "erro" in validator_venda: return validator_venda
-
-        if isinstance(forma_pagamento_invalido_pix, dict) and "erro" in forma_pagamento_invalido_pix:
-            return forma_pagamento_invalido_pix
+        for resultado in (validator_venda, validator_caixa, forma_pagamento_invalido_pix):
+            if temErros(resultado): return resultado
 
         troco_centavos = 0
+        dados_caixa = validator_caixa['caixa']
+        dados_venda = validator_venda['venda_iniciada']
 
-        caixa = Caixa(
-            caixa_id=validator_caixa['caixa']['caixa_id'],
-            valor_inicial_centavos=validator_caixa['caixa']['valor_inicial_centavos'],
-            horario_aberto=validator_caixa['caixa']['horario_aberto'],
-            data_aberto=validator_caixa['caixa']['data_aberto'],
-            status=validator_caixa['caixa']['status']
-        )
-
-        venda_iniciada = VendaIniciada(
-            venda_iniciada_id=venda_iniciada_id,
-            quantidade_venda=validator_venda['venda_iniciada']['quantidade_venda'],
-            horario_iniciada=validator_venda['venda_iniciada']['horario_iniciada'],
-            data_iniciada=validator_venda['venda_iniciada']['data_iniciada'],
-            status=validator_venda['venda_iniciada']['status']
-        )
+        caixa = Caixa.from_dict(dados_caixa, caixa_id)
+        venda_iniciada = VendaIniciada.from_dict(dados_venda, venda_iniciada_id)
 
         resultado_repository = self.venda_repository.finalizar_venda(
             venda=venda_finalizada,
@@ -298,9 +262,8 @@ class VendaService:
             data=datetime.now().strftime("%Y-%m-%d")
         )
 
-        if "erro" in resultado_repository:
-            return resultado_repository
-
+        if temErros(resultado_repository): return resultado_repository
+        
         pagamentos_caixa = PagamentosCaixa(
             pagamento_id=None,
             caixa_id=validator_caixa['caixa']['caixa_id'],
@@ -322,8 +285,7 @@ class VendaService:
             venda_finalizada=venda_finalizada
         )
 
-        if isinstance(comprovante, dict) and "erro" in comprovante:
-            return comprovante
+        if temErros(comprovante): return comprovante
 
         response.append({
             "sucesso": True,
