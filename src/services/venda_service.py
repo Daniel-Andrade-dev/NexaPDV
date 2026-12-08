@@ -1,37 +1,40 @@
-from src.models.venda.venda import VendaFinalizada, VendaIniciada
-from src.models.produto.produto import Produto
-from src.models.caixa.caixa import Caixa, PagamentosCaixa
-from src.enums.forma_pagamento import FormaPagamentos
-from src.enums.status_produto import StatusProduto
-from src.services.produto_service import ProdutoService
-from src.classes.comprovante import Comprovante
-from src.services.caixa_service import CaixaService
-from src.classes.desconto import Desconto
-from src.classes.pagamento_invalido import PagamentoInvalido
-from src.classes.response_format import VendaResponseFormat, CarrinhoResponseFormat
-from src.services.relatorios_service.relatorio_venda_service import RelatorioVendasService
-from src.repository.venda_repository import VendaRepository
-from src.decorators.time_func import medir_tempo_execucao
-from src.validator.validator import Validator, ValidatorVenda, ValidatorCaixa
-from src.services.carrinho import Carrinho
-from src.funcs.erros_retornados import temErros
+# Bibliotecas Nativas
 from datetime import datetime
-import qrcode
 import base64
 import io
 
-"""
-Melhorias para ser feitas
+# Bibliotecas de Terceiros
+import qrcode
 
+# Módulos de Modelos
+from src.models.caixa.caixa import Caixa, PagamentosCaixa
+from src.models.produto.produto import Produto
+from src.models.venda.venda import VendaFinalizada, VendaIniciada
 
-1 - Instancia das classes como (Classe PagementoCaixa, VendaIniciada, VendaFinalizada e Caixa) [X]
-2 - Atributos do construtor 
-3 - Adicionar classmethods para instancia das classes [X]
-4 - Melhorar as verificações de erros ao chamar uma função que retorno sucesso ou um erro [X]
+# Enums
+from src.enums.forma_pagamento import FormaPagamentos
+from src.enums.status_produto import StatusProduto
 
-Bonus
-1 - Adicionar uma função para verificar se a erros [X]
-"""
+# Serviços
+from src.services.caixa_service import CaixaService
+from src.services.carrinho import Carrinho
+from src.services.produto_service import ProdutoService
+from src.services.relatorios_service.relatorio_venda_service import RelatorioVendasService
+
+# Classes Utilitárias e de Formatação
+from src.classes.comprovante import Comprovante
+from src.classes.desconto import Desconto
+from src.classes.pagamento_invalido import PagamentoInvalido
+from src.classes.response_format import CarrinhoResponseFormat, VendaResponseFormat
+
+# Repositórios
+from src.repository.venda_repository import VendaRepository
+
+# Decorators, Validadores e Funções de Erro
+from src.decorators.time_func import medir_tempo_execucao
+from src.funcs.erros_retornados import error, temErros
+from src.validator.validator import Validator, ValidatorCaixa, ValidatorVenda
+
 
 
 class VendaService:
@@ -46,11 +49,12 @@ class VendaService:
         self.validar_caixa = ValidatorCaixa()
 
     def calcular_troco_e_verificar(self, valor_total_centavos: int, valor_dinheiro_centavos: int) -> dict | int:
+
+        if not Validator().validar_negativos([valor_dinheiro_centavos]):
+            return error(status=400, error=True, msg="Informe valores acima de 0.")
+
         if valor_dinheiro_centavos < valor_total_centavos:
-            return {
-                "status": 400,
-                "erro": f"Valor insuficiente. Faltam R${valor_total_centavos - valor_dinheiro_centavos / 100:.2f}"
-            }
+            return error(status=400, error=True, msg=f"Valor insuficiente faltam: {valor_total_centavos - valor_dinheiro_centavos:.2f}")
         
         if valor_dinheiro_centavos == valor_total_centavos: return 0
 
@@ -60,9 +64,8 @@ class VendaService:
     def iniciar_venda(self, itens_vendas: list[dict], caixa_id: int) -> dict | None | list:
 
         validator_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
-        carrinho_obj = Carrinho() # []
+        carrinho_obj = Carrinho() 
         verificar_carrinho = carrinho_obj.verificar_carrinho(itens_vendas)
-        response = []
 
         if temErros(validator_caixa): return validator_caixa
         if temErros(verificar_carrinho): return verificar_carrinho
@@ -76,10 +79,7 @@ class VendaService:
             if temErros(dados_produto): return dados_produto
 
             if dados_produto['status'] == StatusProduto.INATIVO:
-                return {
-                    "status": 400,
-                    "erro": f"Produto {dados_produto['nome_produto']} está inativo no estoque"
-                }
+                return error(status=400, error=True, msg=f"Produto {dados_produto['codigo_produto']} está inativo")
             
             baixa_estoque = self.produto_service.baixa_estoque(
                 dados_produto['codigo_produto'], 
@@ -105,9 +105,11 @@ class VendaService:
         if temErros(resultado_repository): return resultado_repository
         
         response_carrinho = CarrinhoResponseFormat.response_api_carrinho(carrinho_obj.itens)
+        response = []  
         
         self.venda_repository.inserir_itens_venda(carrinho_obj.itens, resultado_repository['venda_iniciada_id'])
         carrinho_obj.limpar_carrinho()
+      
         response.append({
             "sucesso": True,
             "carrinho": response_carrinho,
@@ -121,15 +123,13 @@ class VendaService:
 
         validator_venda = self.validar_status.validar_status_venda_cancelada(venda_iniciada_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
+        dados_venda = validator_venda['venda_iniciada']
 
         if temErros(validator_venda): return validator_venda    
 
-        if not itens: return {
-            "status": 404,
-            "erro": f"Não há itens na venda ID {validator_venda['venda_iniciada']['venda_iniciada_id']}"
-        }
+        if not itens: 
+            return error(status=404, error=True, msg=f"Não a itens na venda ID {dados_venda['venda_iniciada_id']}")
 
-        dados_venda = validator_venda['venda_iniciada']
         venda_iniciada = VendaIniciada.from_dict(dados_venda, venda_iniciada_id)
 
         response_produto = []
@@ -150,32 +150,28 @@ class VendaService:
     def finalizar_venda(self,caixa_id: int, venda_finalizada: VendaFinalizada, venda_iniciada_id: int, valor_dinheiro: int = 0) -> dict | None:
 
         validator_venda = self.validar_status.validar_status(venda_iniciada_id)
-        validator_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
+        dados_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
         forma_pagamento_invalido = PagamentoInvalido().verificar_pagamento_invalido(venda_finalizada.forma_pagamento)
 
         response = []
 
-        for resultado in (validator_venda, validator_caixa, itens, forma_pagamento_invalido):
+        for resultado in (validator_venda, dados_caixa, itens, forma_pagamento_invalido):
             if temErros(resultado):
                 return resultado
 
         dados_venda = validator_venda['venda_iniciada']
-        dados_caixa = validator_caixa['caixa']
         
         troco_centavos = 0
         if venda_finalizada.forma_pagamento == FormaPagamentos.DINHEIRO:
-            if not Validator.validar_negativos([valor_dinheiro]):return {
-                "status": 400,
-                "erro": "Informe valores acima de 0 para finalizar a venda"
-            }
                        
             troco_centavos = self.calcular_troco_e_verificar(
                 dados_venda['valor_total_centavos'],
                 valor_dinheiro
             )
 
-            if temErros(troco_centavos): return troco_centavos
+        if temErros(troco_centavos): 
+            return troco_centavos
 
         caixa = Caixa.from_dict(dados_caixa, caixa_id)
         venda_iniciada = VendaIniciada.from_dict(dados_venda, venda_iniciada_id)
@@ -211,8 +207,7 @@ class VendaService:
             venda_finalizada=venda_finalizada
         )
 
-        if isinstance(comprovante, dict) and "erro" in comprovante:
-            return comprovante
+        if temErros(comprovante): return comprovante
 
         response.append({
             "sucesso": True,
@@ -240,12 +235,13 @@ class VendaService:
 
         validator_venda = self.validar_status.validar_status(venda_iniciada_id)
         validator_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
-        buscar_itens_venda = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
+        itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
         forma_pagamento_invalido_pix = PagamentoInvalido().verificar_pagamento_pix_invalido(venda_finalizada.forma_pagamento)
         response = []
 
         for resultado in (validator_venda, validator_caixa, forma_pagamento_invalido_pix):
-            if temErros(resultado): return resultado
+            if temErros(resultado): 
+                return resultado
 
         troco_centavos = 0
         dados_caixa = validator_caixa['caixa']
@@ -266,9 +262,9 @@ class VendaService:
         
         pagamentos_caixa = PagamentosCaixa(
             pagamento_id=None,
-            caixa_id=validator_caixa['caixa']['caixa_id'],
+            caixa_id=dados_caixa['caixa_id'],
             forma_pagamento=resultado_repository['pagamento']['forma'],
-            valor_total_venda_centavos=validator_venda['venda_iniciada']['valor_total_centavos'],
+            valor_total_venda_centavos=dados_venda['valor_total_centavos'],
             valor_pago_centavos=resultado_repository['pagamento']['valor_pago_centavos']
         )
 
@@ -276,12 +272,12 @@ class VendaService:
         status_venda_iniciada = self.venda_repository.atualizar_status_venda(venda_iniciada_id)
 
         comprovante = self.comprovante.modelo_comprovante(
-            itens=buscar_itens_venda,
+            itens=itens,
             troco_centavos=troco_centavos,
-            subtotal_centavos=validator_venda['venda_iniciada']['subtotal_centavos'],
-            desconto_centavos=validator_venda['venda_iniciada']['desconto_centavos'],
+            subtotal_centavos=dados_venda['subtotal_centavos'],
+            desconto_centavos=dados_venda['desconto_centavos'],
             venda_iniciada=venda_iniciada,
-            valor_total_centavos=validator_venda['venda_iniciada']['valor_total_centavos'],
+            valor_total_centavos=dados_venda['valor_total_centavos'],
             venda_finalizada=venda_finalizada
         )
 
