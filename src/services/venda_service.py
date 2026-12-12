@@ -121,12 +121,11 @@ class VendaService:
     @medir_tempo_execucao
     def cancelar_venda(self, venda_iniciada_id: int) -> dict:
 
-        validator_venda = self.validar_status.validar_status_venda_cancelada(venda_iniciada_id)
+        dados_venda = self.validar_status.validar_status_venda_cancelada(venda_iniciada_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
-        dados_venda = validator_venda['venda_iniciada']
 
-        if temErros(validator_venda): return validator_venda    
-
+        if temErros(dados_venda): return dados_venda    
+        
         if not itens: 
             return error(status=404, error=True, msg=f"Não a itens na venda ID {dados_venda['venda_iniciada_id']}")
 
@@ -149,18 +148,16 @@ class VendaService:
     @medir_tempo_execucao
     def finalizar_venda(self,caixa_id: int, venda_finalizada: VendaFinalizada, venda_iniciada_id: int, valor_dinheiro: int = 0) -> dict | None:
 
-        validator_venda = self.validar_status.validar_status(venda_iniciada_id)
+        dados_venda = self.validar_status.validar_status(venda_iniciada_id)
         dados_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
         forma_pagamento_invalido = PagamentoInvalido().verificar_pagamento_invalido(venda_finalizada.forma_pagamento)
 
         response = []
 
-        for resultado in (validator_venda, dados_caixa, itens, forma_pagamento_invalido):
+        for resultado in (dados_venda, dados_caixa, itens, forma_pagamento_invalido):
             if temErros(resultado):
                 return resultado
-
-        dados_venda = validator_venda['venda_iniciada']
         
         troco_centavos = 0
         if venda_finalizada.forma_pagamento == FormaPagamentos.DINHEIRO:
@@ -233,26 +230,24 @@ class VendaService:
     @medir_tempo_execucao
     def finalizar_venda_pix(self, caixa_id: int, venda_finalizada: VendaFinalizada, venda_iniciada_id: int) -> dict | None:
 
-        validator_venda = self.validar_status.validar_status(venda_iniciada_id)
-        validator_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
+        dados_venda = self.validar_status.validar_status(venda_iniciada_id)
+        dados_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
         forma_pagamento_invalido_pix = PagamentoInvalido().verificar_pagamento_pix_invalido(venda_finalizada.forma_pagamento)
         response = []
 
-        for resultado in (validator_venda, validator_caixa, forma_pagamento_invalido_pix):
+        for resultado in (dados_venda, dados_caixa, forma_pagamento_invalido_pix):
             if temErros(resultado): 
                 return resultado
 
         troco_centavos = 0
-        dados_caixa = validator_caixa['caixa']
-        dados_venda = validator_venda['venda_iniciada']
 
         caixa = Caixa.from_dict(dados_caixa, caixa_id)
         venda_iniciada = VendaIniciada.from_dict(dados_venda, venda_iniciada_id)
 
         resultado_repository = self.venda_repository.finalizar_venda(
             venda=venda_finalizada,
-            valor_total_centavos=validator_venda['venda_iniciada']['valor_total_centavos'],
+            valor_total_centavos=dados_venda['valor_total_centavos'],
             troco_centavos=troco_centavos,
             horario=datetime.now().strftime("%H:%M"),
             data=datetime.now().strftime("%Y-%m-%d")
