@@ -3,7 +3,7 @@ from src.enums.status_caixa import StatusCaixa
 from datetime import datetime
 from src.enums.forma_pagamento import FormaPagamentos
 
-
+# REFATORAR TUDO
 @dataclass
 class Caixa:
     caixa_id: int
@@ -58,3 +58,14 @@ class Sangrias:
     valor_retirado_centavos: int
     data_sangria: datetime
     horario_sangria: datetime
+
+
+    @classmethod
+    def from_dict(cls, dados: dict, sangria_id: int) -> Sangrias:
+        return cls(
+            sangria_id=sangria_id or dados['sangria_id'],
+            caixa_id=dados['caixa_id'],
+            valor_retirado_centavos=dados['valor_retirado_centavos'],
+            data_sangria=dados['data_sangria'],
+            horario_sangria=dados['horario_sangria']
+        )

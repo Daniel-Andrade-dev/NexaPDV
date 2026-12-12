@@ -32,7 +32,7 @@ def adicionar_categoria():
 def buscar_categoria(categoria_id: int):
     resultado_service = categoria_service.buscar_categoria_id(categoria_id)
 
-    if "erro" in resultado_service:
+    if "error" in resultado_service:
         return jsonify(resultado_service), resultado_service.get("status", 404)
     return jsonify(resultado_service), 200
 
@@ -47,7 +47,7 @@ def listar_categorias():
 def deletar_categoria(categoria_id: int):
     resultado_service = categoria_service.deletar_categoria(categoria_id)
 
-    if "erro" in resultado_service:
+    if "error" in resultado_service:
         return jsonify(resultado_service), resultado_service.get("status", 404)
     return jsonify(resultado_service), 200
 
@@ -64,6 +64,6 @@ def atualizar_categoria(categoria_id: int):
 
     resultado_service = categoria_service.atualizar_categoria(categoria)
 
-    if "erro" in resultado_service:
+    if "error" in resultado_service:
         return jsonify(resultado_service), resultado_service.get("status", 400)
     return jsonify(resultado_service), 200

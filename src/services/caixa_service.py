@@ -3,7 +3,11 @@ from src.repository.caixa_repository import CaixaRepository
 from src.enums.status_caixa import StatusCaixa
 from src.validator.validator import Validator
 from src.validator.validator import ValidatorCaixa
+from src.funcs.erros_retornados import temErros, error
 from datetime import datetime
+
+
+"Refator classe e funcionalidades"
 
 class CaixaService:
     
@@ -31,7 +35,7 @@ class CaixaService:
     def abertura_caixa(self, caixa_id: int, valor_inicial_centavos: int) -> dict | None:
         status_caixa = self.validator_caixa.validar_status_abertura_caixa(caixa_id)
 
-        if "erro" in status_caixa: return status_caixa
+        if temErros(status_caixa): return status_caixa
 
         if valor_inicial_centavos < 0: return {
             "status": 400,
@@ -39,7 +43,7 @@ class CaixaService:
         }
 
         caixa = Caixa(
-            caixa_id=status_caixa['caixa']['caixa_id'],
+            caixa_id=status_caixa['caixa_id'],
             valor_inicial_centavos=valor_inicial_centavos,
             horario_aberto=datetime.now().strftime("%H:%M"),
             data_aberto=datetime.now().strftime("%Y-%m-%d"),
@@ -91,34 +95,21 @@ class CaixaService:
     
     def sangria_caixa(self, sangria_id: int, caixa_id: int) -> dict:
 
-        status_caixa = self.validator_caixa.validar_status_fechamento_caixa(caixa_id)
+        validator_caixa = self.validator_caixa.validar_status_fechamento_caixa(caixa_id)
 
-        if "erro" in status_caixa: return status_caixa
+        if temErros(validator_caixa): return validator_caixa
 
-        busca_sangria = self.buscar_sangria_id(sangria_id)
+        dados_caixa = validator_caixa['caixa']
+        dados_sangria = self.buscar_sangria_id(sangria_id)
 
-
-        if busca_sangria['valor_retirado_centavos'] > status_caixa['caixa']['valor_inicial_centavos']:
+        if dados_sangria['valor_retirado_centavos'] > dados_caixa['valor_inicial_centavos']:
             return {
                 "status": 400,
                 "erro": "Não dinheiro suficiente para realizar a sangria. Verifique qual valor foi inserido"
             }
 
-        sangria = Sangrias(
-            sangria_id=busca_sangria['sangria_id'],
-            caixa_id=status_caixa['caixa']['caixa_id'],
-            valor_retirado_centavos=busca_sangria['valor_retirado_centavos'],
-            data_sangria=busca_sangria['data_sangria'],
-            horario_sangria=busca_sangria['horario_sangria']
-        )
-
-        caixa = Caixa(
-            caixa_id=status_caixa['caixa']['caixa_id'],
-            valor_inicial_centavos=status_caixa['caixa']['valor_inicial_centavos'],
-            horario_aberto=status_caixa['caixa']['horario_aberto'],
-            data_aberto=status_caixa['caixa']['data_aberto'],
-            status=StatusCaixa.ABERTO
-        )
+        caixa = Caixa.from_dict(dados_caixa, caixa_id)
+        sangria = Sangrias.from_dict(dados_sangria, sangria_id)
 
         return self.caixa_repository.realizar_sangria_caixa(sangria, caixa)
     
@@ -143,12 +134,15 @@ class CaixaService:
         return self.caixa_repository.inserir_sangria_caixa(caixa_id, sangria)
 
     def buscar_caixa_id(self, caixa_id: int) -> dict | None:
-        resultado_repository = self.caixa_repository.buscar_caixa_id(caixa_id)
-        if resultado_repository is None: return {
-            "status": 404,
-            "erro": "Caixa não encontrado"
-        }
-        return resultado_repository
+        dados_caixa = self.caixa_repository.buscar_caixa_id(caixa_id)
+
+        if dados_caixa is None:
+            return error(
+                status=404,
+                error=True,
+                msg="Caixa não encontrado"
+            )
+        return dados_caixa
 
     def buscar_sangria_id(self, sangria_id: int):
         return self.caixa_repository.buscar_sangria_id(sangria_id)

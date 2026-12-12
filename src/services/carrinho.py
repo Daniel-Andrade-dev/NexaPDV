@@ -1,11 +1,19 @@
 from src.models.produto.produto import Produto
 from src.models.venda.venda import VendaIniciada
 
+from src.funcs.erros_retornados import error
 
 class Carrinho:
 
     def __init__(self):
         self.itens = []
+
+    def verificar_carrinho(self, itens: list[dict]) -> dict | bool:
+        return error(
+            status=400,
+            error=True,
+            msg="Informe pelo menos um item ao carrinho"
+        ) if not itens else True
 
     def adicionar_ao_carrinho(self, venda_iniciada: VendaIniciada, produto: Produto) -> list:
         itens = {

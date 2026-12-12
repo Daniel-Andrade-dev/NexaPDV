@@ -12,6 +12,7 @@ caixa_service = CaixaService()
 @caixa_bp.route("/caixas", methods=['POST'])
 @verificar_erros_servidor
 def cadastrar_caixa():
+    return jsonify({"msgServidor": "EM ATUALIZAÇÃO"}), 200
     caixa = Caixa(
         caixa_id=None,
         valor_inicial_centavos=0,
@@ -21,15 +22,16 @@ def cadastrar_caixa():
     )
 
     resultado_service = caixa_service.cadastrar_caixa(caixa)
-    if "erro" in resultado_service:
+    if "error" in resultado_service:
         return jsonify(resultado_service), 400
     return jsonify(resultado_service), 201
 
 @caixa_bp.route("/caixas/<int:caixa_id>", methods=['GET'])
 @verificar_erros_servidor
 def buscar_caixa(caixa_id: int):
+    return jsonify({"msgServidor": "EM ATUALIZAÇÃO"}), 200
     resultado_service = caixa_service.buscar_caixa_id(caixa_id)
-    if "erro" in resultado_service:
+    if "error" in resultado_service:
         return jsonify(resultado_service), resultado_service.get("status", 404)
     return jsonify(resultado_service), resultado_service.get("status", 200)
 
@@ -37,6 +39,7 @@ def buscar_caixa(caixa_id: int):
 @caixa_bp.route("/caixas/<int:caixa_id>", methods=['POST'])
 @verificar_erros_servidor
 def abertura_de_caixa(caixa_id: int):
+    return jsonify({"msgServidor": "EM ATUALIZAÇÃO"}), 200
     payload = request.get_json()
 
     if not payload:
@@ -51,6 +54,7 @@ def abertura_de_caixa(caixa_id: int):
 @caixa_bp.route("/caixas/fechamento/<int:caixa_id>", methods=['POST'])
 @verificar_erros_servidor
 def fechamento_caixa(caixa_id: int):
+    return jsonify({"msgServidor": "EM ATUALIZAÇÃO"}), 200
     payload = request.get_json()
 
     if not payload:
@@ -75,6 +79,7 @@ def fechamento_caixa(caixa_id: int):
 @caixa_bp.route("/caixas/sangrias/<int:caixa_id>", methods=['POST'])
 @verificar_erros_servidor
 def inserir_sangria(caixa_id: int):
+    return jsonify({"msgServidor": "EM ATUALIZAÇÃO"}), 200
     payload = request.get_json()
 
     if not payload:
@@ -98,6 +103,7 @@ def inserir_sangria(caixa_id: int):
 @caixa_bp.route("/caixas/sangria/<int:caixa_id>", methods=['PUT'])
 @verificar_erros_servidor
 def realizar_sangria_caixa(caixa_id: int):
+    return jsonify({"msgServidor": "EM ATUALIZAÇÃO"}), 200
     payload = request.get_json()
 
     if not payload:
@@ -112,6 +118,7 @@ def realizar_sangria_caixa(caixa_id: int):
 @caixa_bp.route("/caixas/sangria/<int:sangria_id>", methods=['GET'])
 @verificar_erros_servidor
 def buscar_sangria_id(sangria_id: int):
+    return jsonify({"msgServidor":"EM ATUALIZAÇÃO"}), 200
     sangria = caixa_service.buscar_sangria_id(sangria_id)
 
     if sangria is None:

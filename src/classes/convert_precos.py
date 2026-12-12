@@ -1,4 +1,6 @@
 
+
+
 class ConvertPrecos:
 
     @staticmethod
@@ -6,6 +8,7 @@ class ConvertPrecos:
         return round(valor_centavos / 100, ndigits=2)
 
     @staticmethod
-    def convert_format_reais(valor_centavos: int) -> str:
-        convert = ConvertPrecos.convert_centavos(valor_centavos)
-        return f"{convert:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    def convert_format_reais(valor: int) -> str:
+        valor_convert = ConvertPrecos.convert_centavos(valor)
+        return f"{valor_convert:.2f}".replace(",","X").replace(".",",").replace("X",".")
+        

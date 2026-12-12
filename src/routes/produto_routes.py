@@ -9,7 +9,7 @@ produto_bp = Blueprint("produto", __name__)
 produto_service = ProdutoService()
 categoria_service = CategoriaService()
 
-@produto_bp.route("/produtos", methods=["POST"])
+@produto_bp.post("/produtos")
 @verificar_erros_servidor
 def cadastrar_produto():
     payload = request.get_json()
@@ -28,31 +28,29 @@ def cadastrar_produto():
 
     resultado_service = produto_service.cadastrar_produto(payload['categoria_id'],produto)
 
-    if "erro" in resultado_service:
-        return jsonify(resultado_service), resultado_service.get("status", 400)
-    return jsonify(resultado_service), 201
+    return jsonify(resultado_service), resultado_service.get("status", 201)
 
 
-@produto_bp.route("/produtos/<int:codigo_produto>", methods=["GET"])
+@produto_bp.get("/produtos/<int:codigo_produto>")
 @verificar_erros_servidor
 def buscar_produto(codigo_produto: int):
     resultado_service = produto_service.buscar_produto(codigo_produto)
 
-    if "erro" in resultado_service:
+    if "error" in resultado_service:
         return jsonify(resultado_service), resultado_service.get("status", 404)
     return jsonify(resultado_service), 200
 
 
-@produto_bp.route("/produtos/<int:codigo_produto>", methods=["DELETE"])
+@produto_bp.delete("/produtos/<int:codigo_produto>")
 @verificar_erros_servidor
 def deletar_produto(codigo_produto: int):
     resultado_service = produto_service.deletar_produto(codigo_produto)
 
-    if "erro" in resultado_service:
+    if "error" in resultado_service:
         return jsonify(resultado_service), resultado_service.get("status", 404)
     return jsonify(resultado_service), 200
 
-@produto_bp.route("/produtos/<int:codigo_produto>", methods=["PUT"])
+@produto_bp.put("/produtos/<int:codigo_produto>")
 @verificar_erros_servidor
 def atualizar_produto(codigo_produto: int):
     payload = request.get_json()
@@ -71,6 +69,6 @@ def atualizar_produto(codigo_produto: int):
 
     resultado_service = produto_service.atualizar_produto(payload['categoria_id'], produto)
 
-    if "erro" in resultado_service:
+    if "error" in resultado_service:
         return jsonify(resultado_service), resultado_service.get("status", 400)
     return jsonify(resultado_service), 200

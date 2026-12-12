@@ -11,7 +11,6 @@ Adicionar na class VendaIniciada
 3 - Total 
 """
 
-# Recebendo a propria classe VendaIniciada
 @dataclass
 class VendaIniciada:
     venda_iniciada_id: int 

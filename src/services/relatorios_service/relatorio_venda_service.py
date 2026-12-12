@@ -1,5 +1,6 @@
 from src.repository.relatorios_repository.relatorio_venda_repository import RelatorioVendasRepository
 from src.classes.convert_precos import ConvertPrecos
+from src.funcs.erros_retornados import error
 
 class RelatorioVendasService:
 
@@ -46,14 +47,12 @@ class RelatorioVendasService:
             return {"msg": "Não há vendas finalizadas no momento"}
 
     def buscar_vendas_iniciadas(self, venda_iniciada_id: int) -> dict | None:
-        resultado_busca = self.relatorio_vendas.buscar_vendas_iniciadas(venda_iniciada_id)
+        dados_venda = self.relatorio_vendas.buscar_vendas_iniciadas(venda_iniciada_id)
 
-        if resultado_busca is None: return {
-            "status": 404,
-            "erro": "Venda não encontrada"
-        }
-        else:
-            return resultado_busca
+        if dados_venda is None: 
+            return error(status=404, error=True, msg="Venda não encontrada")  
+
+        return dados_venda
 
     def buscar_vendas_finalizadas(self, venda_finalizada_id: int) -> dict | None:
         resultado_busca = self.relatorio_vendas.buscar_vendas_finalizadas(venda_finalizada_id)

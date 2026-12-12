@@ -63,11 +63,12 @@ class VendaService:
     @medir_tempo_execucao
     def iniciar_venda(self, itens_vendas: list[dict], caixa_id: int) -> dict | None | list:
 
-        validator_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
+        # Caixa será refotarado
+        #validator_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
         carrinho_obj = Carrinho() 
         verificar_carrinho = carrinho_obj.verificar_carrinho(itens_vendas)
 
-        if temErros(validator_caixa): return validator_caixa
+        #if temErros(validator_caixa): return validator_caixa
         if temErros(verificar_carrinho): return verificar_carrinho
 
         for item in itens_vendas:
@@ -149,13 +150,14 @@ class VendaService:
     def finalizar_venda(self,caixa_id: int, venda_finalizada: VendaFinalizada, venda_iniciada_id: int, valor_dinheiro: int = 0) -> dict | None:
 
         dados_venda = self.validar_status.validar_status(venda_iniciada_id)
-        dados_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
+        # Caixa será refatorado
+        #dados_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
         forma_pagamento_invalido = PagamentoInvalido().verificar_pagamento_invalido(venda_finalizada.forma_pagamento)
 
         response = []
 
-        for resultado in (dados_venda, dados_caixa, itens, forma_pagamento_invalido):
+        for resultado in (dados_venda, itens, forma_pagamento_invalido):
             if temErros(resultado):
                 return resultado
         
@@ -170,7 +172,7 @@ class VendaService:
         if temErros(troco_centavos): 
             return troco_centavos
 
-        caixa = Caixa.from_dict(dados_caixa, caixa_id)
+        #caixa = Caixa.from_dict(dados_caixa, caixa_id)
         venda_iniciada = VendaIniciada.from_dict(dados_venda, venda_iniciada_id)
 
         resultado_repository = self.venda_repository.finalizar_venda(
@@ -183,6 +185,8 @@ class VendaService:
 
         if temErros(resultado_repository): return resultado_repository
 
+        # Caixa será refatorado
+        """
         pagamentos_caixa = PagamentosCaixa(
             pagamento_id=None,
             caixa_id=dados_caixa['caixa_id'],
@@ -190,8 +194,9 @@ class VendaService:
             valor_total_venda_centavos=dados_venda['valor_total_centavos'],
             valor_pago_centavos=resultado_repository['pagamento']['valor_pago_centavos']
         )
-        
-        registro_caixa = self.caixa_service.inserir_pagamentos_caixa(caixa, pagamentos_caixa, troco_centavos)
+        """
+        # Caixa será refatorado
+        # registro_caixa = self.caixa_service.inserir_pagamentos_caixa(caixa, pagamentos_caixa, troco_centavos)
         status_venda_iniciada = self.venda_repository.atualizar_status_venda(venda_iniciada_id)
 
         comprovante = self.comprovante.modelo_comprovante(
@@ -211,7 +216,7 @@ class VendaService:
             "venda": resultado_repository,
             "msg_comprovante": self.comprovante.criar_arquivo_comprovante(venda_iniciada, comprovante),
             "status_venda_iniciada": status_venda_iniciada,
-            "resultado_pagamento_caixa": registro_caixa
+            "resultado_pagamento_caixa": "EM REFATORAÇÃO"
         })
 
         return VendaResponseFormat.response_api_venda_finalizada(response)
@@ -231,18 +236,18 @@ class VendaService:
     def finalizar_venda_pix(self, caixa_id: int, venda_finalizada: VendaFinalizada, venda_iniciada_id: int) -> dict | None:
 
         dados_venda = self.validar_status.validar_status(venda_iniciada_id)
-        dados_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
+       # dados_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
         forma_pagamento_invalido_pix = PagamentoInvalido().verificar_pagamento_pix_invalido(venda_finalizada.forma_pagamento)
         response = []
 
-        for resultado in (dados_venda, dados_caixa, forma_pagamento_invalido_pix):
+        for resultado in (dados_venda, forma_pagamento_invalido_pix):
             if temErros(resultado): 
                 return resultado
 
         troco_centavos = 0
 
-        caixa = Caixa.from_dict(dados_caixa, caixa_id)
+        #caixa = Caixa.from_dict(dados_caixa, caixa_id)
         venda_iniciada = VendaIniciada.from_dict(dados_venda, venda_iniciada_id)
 
         resultado_repository = self.venda_repository.finalizar_venda(
@@ -254,7 +259,7 @@ class VendaService:
         )
 
         if temErros(resultado_repository): return resultado_repository
-        
+        """
         pagamentos_caixa = PagamentosCaixa(
             pagamento_id=None,
             caixa_id=dados_caixa['caixa_id'],
@@ -262,8 +267,8 @@ class VendaService:
             valor_total_venda_centavos=dados_venda['valor_total_centavos'],
             valor_pago_centavos=resultado_repository['pagamento']['valor_pago_centavos']
         )
-
-        registro_caixa = self.caixa_service.inserir_pagamentos_caixa(caixa, pagamentos_caixa, troco_centavos)
+        """
+        #registro_caixa = self.caixa_service.inserir_pagamentos_caixa(caixa, pagamentos_caixa, troco_centavos)
         status_venda_iniciada = self.venda_repository.atualizar_status_venda(venda_iniciada_id)
 
         comprovante = self.comprovante.modelo_comprovante(
@@ -283,7 +288,11 @@ class VendaService:
             "venda": resultado_repository,
             "msg_comprovante": self.comprovante.criar_arquivo_comprovante(venda_iniciada, comprovante),
             "status_venda_iniciada": status_venda_iniciada,
-            "resultado_pagamento_caixa": registro_caixa
+            "resultado_pagamento_caixa": "EM REFATORAÇÃO"
         })
 
         return VendaResponseFormat.response_api_venda_finalizada(response)
+
+
+    def comprovante_venda(self, venda_iniciada_id: int, pagamento_id: int):
+        pass

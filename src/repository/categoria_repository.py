@@ -57,7 +57,7 @@ class CategoriaRepository:
 
             cur = conn.execute(sql_buscar,(categoria_id,))
             categoria = cur.fetchone()
-            return dict(categoria) if categoria else {"status": 404, "erro": "Categoria não encontrado"}
+            return dict(categoria) if categoria else None
 
     @verificar_erros_banco
     def deletar_categoria(self, categoria: Categoria) -> dict:

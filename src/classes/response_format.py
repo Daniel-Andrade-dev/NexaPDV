@@ -35,7 +35,7 @@ class VendaResponseFormat:
             {
                 "sucesso": True,
                 "comprovante": response['msg_comprovante']['msg'],
-                "resgistro_caixa": response['resultado_pagamento_caixa']['msg'],
+                "pagamento_id": response['resultado_pagamento_caixa'],
                 "venda": response['venda']
             }
             for response in response_api

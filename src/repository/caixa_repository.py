@@ -5,6 +5,9 @@ from src.repository.venda_repository import VendaRepository
 from src.enums.status_caixa import StatusCaixa
 from src.decorators.errors import verificar_erros_banco
 
+
+"Refator classe e funcionalidades"
+
 class CaixaRepository:
 
     def __init__(self):

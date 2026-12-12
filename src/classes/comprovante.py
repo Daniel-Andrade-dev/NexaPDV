@@ -19,11 +19,8 @@ class Comprovante:
         self.venda_relatorio_service = RelatorioVendasService()
         self.venda_repository = VendaRepository()
 
-    def criar_arquivo_comprovante(
-        self,
-        venda_iniciada: VendaIniciada,
-        comprovante: str,
-    ) -> dict:
+    def criar_arquivo_comprovante(self, venda_iniciada: VendaIniciada, comprovante: str) -> dict:
+        
         pasta = Path("comprovantes")
         pasta.mkdir(exist_ok=True)
 
@@ -46,6 +43,7 @@ class Comprovante:
         venda_iniciada: VendaIniciada,
         venda_finalizada: VendaFinalizada,
     ) -> str:
+
 
         def separador() -> str:
             return "-" * LARGURA
@@ -103,17 +101,21 @@ class Comprovante:
 
     # A função e usada para ser consumida por um endpoint para API
     # Ela apenas busca pagamento, venda iniciada e os itens da venda iniciada
+
+    """
+    Verificar se a venda iniciada está com o status concluída para poder consultar o comprovante
+    """
+
     def consultar_comprovante_api(self, venda_iniciada_id: int, pagamento_id: int) -> dict:
-        pagamento = self.caixa_service.buscar_pagamentos_id(pagamento_id) 
+        # Caixa será refatorado
+        # pagamento = self.caixa_service.buscar_pagamentos_id(pagamento_id) 
         venda_iniciada = self.venda_relatorio_service.buscar_vendas_iniciadas(venda_iniciada_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
 
         if "erro" in venda_iniciada: return venda_iniciada
-        if "erro" in pagamento: return pagamento
 
         return {
             "itens": itens,
-            "pagamento": pagamento,
             "venda": venda_iniciada
         }
 

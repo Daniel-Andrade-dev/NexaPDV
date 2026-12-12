@@ -2,6 +2,8 @@ from src.repository.relatorios_repository.relatorio_caixa_repository import Rela
 from src.classes.convert_precos import ConvertPrecos
 
 
+# REFATORAR 
+
 class RelatoriosCaixasService:
 
     def __init__(self):

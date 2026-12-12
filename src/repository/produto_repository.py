@@ -1,7 +1,7 @@
 from src.database.connections import ConnectionDataBase
 from src.models.produto.produto import Produto
-from src.models.venda.venda import VendaIniciada
 from src.decorators.errors import verificar_erros_banco
+from src.funcs.erros_retornados import error
 import sqlite3
 
 class ProdutoRepository:
@@ -50,10 +50,7 @@ class ProdutoRepository:
                 },
             }
         except sqlite3.IntegrityError:
-            return {
-                "status": 400,
-                "erro": f"Produto {produto.nome_produto} já está cadastrado. Tente novamente."
-            }
+            return error(status=400, error=True, msg="Produto já está cadastrado")
 
     @verificar_erros_banco
     def buscar_produto(self, codigo_produto: int) -> dict:
@@ -169,7 +166,7 @@ class ProdutoRepository:
             ))
 
             return {
-                "msg": f"Produto {produto.nome_produto} atualizado com sucesso",
+                "msg": f"Produto {produto.codigo_produto} atualizado com sucesso",
                 "dados": {
                     "codigo_produto": produto.codigo_produto,
                     "categoria_id": categoria_id,

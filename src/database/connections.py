@@ -30,6 +30,7 @@ class Tabelas:
             );
         """
 
+    # Refatorar
     @staticmethod
     def tabela_caixa():
         return """
@@ -41,7 +42,7 @@ class Tabelas:
                 status TEXT DEFAULT "fechado"
             );
         """
-
+    # Refatorar
     @staticmethod
     def tabela_sangria():
         return """
@@ -54,7 +55,7 @@ class Tabelas:
                 FOREIGN KEY (caixa_id) REFERENCES caixas(caixa_id)
             );
         """
-    
+    # Refatorar
     @staticmethod
     def tabela_pagamentos_caixa():
         return """
@@ -68,7 +69,7 @@ class Tabelas:
                 FOREIGN KEY (caixa_id) REFERENCES caixas(caixa_id)
             );
         """
-    
+    # Refatorar
     @staticmethod
     def tabela_fechamentos_caixa():
         return """
@@ -160,9 +161,9 @@ class ConnectionDataBase:
             "tabela_vendas_iniciada": Tabelas.tabela_vendas_iniciadas(),
             "tabela_vendas_finalizadas": Tabelas.tabela_vendas_finalizadas(),
             "tabela_itens_venda": Tabelas.tabela_itens_venda_iniciada(),
-            "tabela_caixas": Tabelas.tabela_caixa(),
-            "tabela_fechamentos_caixa": Tabelas.tabela_fechamentos_caixa(),
-            "tabela_pagamentos_caixa": Tabelas.tabela_pagamentos_caixa(),
+            #"tabela_caixas": Tabelas.tabela_caixa(),
+            #"tabela_fechamentos_caixa": Tabelas.tabela_fechamentos_caixa(),
+            #"tabela_pagamentos_caixa": Tabelas.tabela_pagamentos_caixa(),
             "tabela_sangrias": Tabelas.tabela_sangria()
         }
     
