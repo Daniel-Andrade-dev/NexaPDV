@@ -47,4 +47,15 @@ class ValidatorVenda:
 
 # REFATORAR
 class ValidatorCaixa:
-    pass
+
+    def __init__(self):
+        from src.repository.caixa_repository import CaixaRepository
+        self.caixa_repository = CaixaRepository()
+
+    def validar_status_abertura(self, caixa_id: int):
+        dados_caixa = self.caixa_repository.buscar_caixa_id(caixa_id)
+
+        if dados_caixa['status'] == StatusCaixa.LIVRE:
+            return error(status=400, error=True, msg=f"Caixa {dados_caixa['nome']} já está livre")
+
+        return dados_caixa
