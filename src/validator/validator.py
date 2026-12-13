@@ -45,7 +45,6 @@ class ValidatorVenda:
 
         return dados_venda
 
-# REFATORAR
 class ValidatorCaixa:
 
     def __init__(self):

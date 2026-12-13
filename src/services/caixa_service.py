@@ -6,9 +6,7 @@ from src.repository.caixa_repository import CaixaRepository
 
 from src.validator.validator import Validator, ValidatorCaixa
 
-from src.enums.status_caixa import StatusCaixa
 
-"Refator classe e funcionalidades"
 
 class CaixaService:
 

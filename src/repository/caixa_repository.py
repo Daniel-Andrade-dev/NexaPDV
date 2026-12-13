@@ -10,8 +10,6 @@ from src.funcs.erros_retornados import error
 
 import sqlite3 as sql
 
-"Refator classe e funcionalidades"
-
 class CaixaRepository:
 
     @verificar_erros_banco
