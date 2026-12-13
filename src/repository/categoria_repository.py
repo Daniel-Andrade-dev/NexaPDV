@@ -1,6 +1,7 @@
 from src.models.categoria.categoria import Categoria
 from src.database.connections import ConnectionDataBase
 from src.decorators.errors import verificar_erros_banco
+from src.funcs.erros_retornados import error
 import sqlite3
 
 class CategoriaRepository:
@@ -36,10 +37,7 @@ class CategoriaRepository:
                     }
                 }
         except sqlite3.IntegrityError:
-            return {
-                "status": 400,
-                "erro": f"Categoria {categoria.nome} já está cadastrada. Tente novamente"
-            }
+            return error(status=400, error=True, msg="Categoria já está cadastrada")
 
     @verificar_erros_banco
     def buscar_categoria_id(self, categoria_id: int) -> dict | None:

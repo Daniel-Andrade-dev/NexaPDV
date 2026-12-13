@@ -7,7 +7,7 @@ import io
 import qrcode
 
 # Módulos de Modelos
-from src.models.caixa.caixa import Caixa, PagamentosCaixa
+from src.models.caixa.caixa import Caixa
 from src.models.produto.produto import Produto
 from src.models.venda.venda import VendaFinalizada, VendaIniciada
 

@@ -1,3 +1,4 @@
+
 import sqlite3 as sql
 import os
 
@@ -29,62 +30,7 @@ class Tabelas:
                 status TEXT DEFAULT "ativa" NOT NULL
             );
         """
-
-    # Refatorar
-    @staticmethod
-    def tabela_caixa():
-        return """
-            CREATE TABLE IF NOT EXISTS caixas (
-                caixa_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                valor_inicial_centavos INTEGER DEFAULT 0,
-                data_aberto DATE,
-                horario_aberto TEXT,
-                status TEXT DEFAULT "fechado"
-            );
-        """
-    # Refatorar
-    @staticmethod
-    def tabela_sangria():
-        return """
-            CREATE TABLE IF NOT EXISTS sangrias (
-                sangria_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                caixa_id INTEGER NOT NULL,
-                valor_retirado_centavos INTEGER NOT NULL,
-                data_sangria DATE NOT NULL,
-                horario_sangria TEXT NOT NULL,
-                FOREIGN KEY (caixa_id) REFERENCES caixas(caixa_id)
-            );
-        """
-    # Refatorar
-    @staticmethod
-    def tabela_pagamentos_caixa():
-        return """
-            CREATE TABLE IF NOT EXISTS pagamentos_caixa (
-                pagamento_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                caixa_id INTEGER NOT NULL,
-                forma_pagamento TEXT NOT NULL,
-                valor_total_venda_centavos INTEGER NOT NULL,
-                valor_pago_centavos INTEGER NOT NULL,
-                troco_centavos INTEGER DEFAULT 0,
-                FOREIGN KEY (caixa_id) REFERENCES caixas(caixa_id)
-            );
-        """
-    # Refatorar
-    @staticmethod
-    def tabela_fechamentos_caixa():
-        return """
-            CREATE TABLE IF NOT EXISTS fechamentos_caixa (
-                fechamento_id INTEGER PRIMARY KEY AUTOINCREMENT,
-                caixa_id INTEGER NOT NULL,
-                valor_esperado_centavos INTEGER NOT NULL,
-                valor_contado_centavos INTEGER NOT NULL,
-                diferenca_centavos INTEGER NOT NULL,
-                data_fechamento DATE NOT NULL,
-                horario_fechamento TEXT NOT NULL,
-                FOREIGN KEY (caixa_id) REFERENCES caixas(caixa_id)
-            );
-        """
-    
+  
     @staticmethod
     def tabela_vendas_iniciadas():
         return """
@@ -129,6 +75,17 @@ class Tabelas:
             );
         """
 
+    @staticmethod
+    def tabela_caixas():
+        return """
+            CREATE TABLE IF NOT EXISTS caixas (
+                caixa_id INTEGER PRIMARY KEY AUTOINCREMENT, 
+                nome TEXT UNIQUE NOT NULL,
+                valor_gaveta_centavos INTEGER NOT NULL,
+                status TEXT DEFAULT "fechado" NOT NULL
+            );
+        """
+
 
 """
 Como o SQLite3 não existe DROP DATABASE.
@@ -161,14 +118,18 @@ class ConnectionDataBase:
             "tabela_vendas_iniciada": Tabelas.tabela_vendas_iniciadas(),
             "tabela_vendas_finalizadas": Tabelas.tabela_vendas_finalizadas(),
             "tabela_itens_venda": Tabelas.tabela_itens_venda_iniciada(),
-            #"tabela_caixas": Tabelas.tabela_caixa(),
+            "tabela_caixas": Tabelas.tabela_caixas()
             #"tabela_fechamentos_caixa": Tabelas.tabela_fechamentos_caixa(),
             #"tabela_pagamentos_caixa": Tabelas.tabela_pagamentos_caixa(),
-            "tabela_sangrias": Tabelas.tabela_sangria()
+           # "tabela_sangrias": Tabelas.tabela_sangria()
         }
     
     def inicializar_tabelas(self) -> dict:
+
+        from src.database.seeds import defaultCaixa
+
         tabelas = self.tabelas_dict()
+        seeds = defaultCaixa()
 
         try:
             if os.path.exists(DB_NAME):
@@ -178,6 +139,10 @@ class ConnectionDataBase:
             with self.connect_sql() as conn:
                 for tabela in tabelas.values():
                     conn.execute(tabela)
+
+                for seed in seeds:
+                    conn.execute("INSERT INTO caixas (nome,valor_gaveta_centavos,status) VALUES(?,?,?)", (seed))
+                    
             print(f"[OK] {len(tabelas)} tabelas criadas com sucesso.")
         except sql.Error as e:
             raise ValueError(f"Ocorreu um erro para criar as tabelas do banco >> {e}")

@@ -47,35 +47,4 @@ class ValidatorVenda:
 
 # REFATORAR
 class ValidatorCaixa:
-
-    def __init__(self):
-        from src.repository.caixa_repository import CaixaRepository
-
-        self.caixa_repository = CaixaRepository()
-
-    def validar_busca(self, caixa_id) -> dict:
-        dados_caixa = self.caixa_repository.buscar_caixa_id(caixa_id)
-
-        if dados_caixa is None: return error(
-            status=404,
-            error=True,
-            msg="Caixa não encontrado"
-        )
-        
-        return dados_caixa
-    
-    def validar_status_abertura_caixa(self, caixa_id: int) -> dict | None:
-        caixa_buscado = self.validar_busca(caixa_id)
-
-        if caixa_buscado['status'] == StatusCaixa.ABERTO:             
-            return error(status=400, error=True, msg=f'Caixa {caixa_buscado['caixa_id']} está aberto')
-
-        return caixa_buscado
-
-    def validar_status_fechamento_caixa(self, caixa_id: int) -> dict:
-        caixa_buscado = self.validar_busca(caixa_id)
-        
-        if caixa_buscado['status'] == StatusCaixa.FECHADO:
-            return error(status=400, error=True, msg=f'Caixa {caixa_buscado['caixa_id']} está fechado')
-
-        return caixa_buscado
+    pass
