@@ -86,6 +86,18 @@ class Tabelas:
             );
         """
 
+    @staticmethod
+    def tabela_sangrias():
+        return """
+            CREATE TABLE IF NOT EXISTS sangrias (
+                sangria_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                caixa_id INTEGER NOT NULL,
+                valor_sangria_centavos INTEGER NOT NULL,
+                criada_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,  
+                FOREIGN KEY (caixa_id) REFERENCES caixas(caixa_id)
+            )
+        """
+
 
 """
 Como o SQLite3 não existe DROP DATABASE.
@@ -118,10 +130,10 @@ class ConnectionDataBase:
             "tabela_vendas_iniciada": Tabelas.tabela_vendas_iniciadas(),
             "tabela_vendas_finalizadas": Tabelas.tabela_vendas_finalizadas(),
             "tabela_itens_venda": Tabelas.tabela_itens_venda_iniciada(),
-            "tabela_caixas": Tabelas.tabela_caixas()
+            "tabela_caixas": Tabelas.tabela_caixas(),
             #"tabela_fechamentos_caixa": Tabelas.tabela_fechamentos_caixa(),
             #"tabela_pagamentos_caixa": Tabelas.tabela_pagamentos_caixa(),
-           # "tabela_sangrias": Tabelas.tabela_sangria()
+            "tabela_sangrias": Tabelas.tabela_sangrias()
         }
     
     def inicializar_tabelas(self) -> dict:
