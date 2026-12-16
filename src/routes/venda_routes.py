@@ -8,7 +8,6 @@ from src.enums.status_venda import StatusVenda
 from src.decorators.errors import verificar_erros_servidor
 from src.services.relatorios_service.relatorio_venda_service import RelatorioVendasService
 from src.classes.comprovante import Comprovante
-from src.classes.response_format import ComprovanteResponseFormat
 from datetime import datetime
 
 

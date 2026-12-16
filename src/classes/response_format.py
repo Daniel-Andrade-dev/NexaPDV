@@ -10,8 +10,10 @@ class VendaResponseFormat:
             {
                 "sucesso": response['sucesso'],
                 "msg": "Venda iniciada com sucesso",
+                "msg_pagamento": response['pagamento']['msg'],
                 "itens":response['carrinho'],
-                "venda":response['venda']
+                "venda":response['venda'],
+                "pagamento":response['pagamento']['pagamento']
             }
             for response in response_api
         ]

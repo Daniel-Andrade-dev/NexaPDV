@@ -10,6 +10,7 @@ import qrcode
 from src.models.caixa.caixa import Caixa
 from src.models.produto.produto import Produto
 from src.models.venda.venda import VendaFinalizada, VendaIniciada
+from src.models.pagamentos.pagamentos import Pagamento
 
 # Enums
 from src.enums.forma_pagamento import FormaPagamentos
@@ -20,6 +21,7 @@ from src.services.caixa_service import CaixaService
 from src.services.carrinho import Carrinho
 from src.services.produto_service import ProdutoService
 from src.services.relatorios_service.relatorio_venda_service import RelatorioVendasService
+from src.services.pagamentos_service import PagamentoService
 
 # Classes Utilitárias e de Formatação
 from src.classes.comprovante import Comprovante
@@ -102,7 +104,26 @@ class VendaService:
             valor_total_centavos
         ) 
 
-        if temErros(resultado_repository): return resultado_repository
+        if temErros(resultado_repository): 
+            return resultado_repository
+
+
+        # Alguns dados do pagamentos retornara null, pois o pagamento e gravado como pendente
+        # e não pago Ex.: Venda Iniciada -> Pagamento pendente -> Venda Finalizada -> Pagamento Pago
+        pagamento = Pagamento(
+            pagamento_id=None,
+            caixa_id=caixa_validado['caixa_id'],
+            venda_finalizada_id=None,
+            forma_pagamento=None,
+            valor_total_centavos=valor_total_centavos,
+            valor_pago_centavos=None,
+            feito_em=None
+        )
+
+        resultado_pagamento = PagamentoService().inserir_pagamentos(pagamento)
+
+        if temErros(resultado_pagamento): 
+            return resultado_pagamento
         
         response_carrinho = CarrinhoResponseFormat.response_api_carrinho(carrinho_obj.itens)
         response = []  
@@ -114,6 +135,7 @@ class VendaService:
             "sucesso": True,
             "carrinho": response_carrinho,
             "venda": resultado_repository,
+            "pagamento": resultado_pagamento
         })
 
         return VendaResponseFormat.response_api_venda_iniciada(response)
@@ -149,7 +171,6 @@ class VendaService:
     def finalizar_venda(self, caixa_id: int, venda_finalizada: VendaFinalizada, venda_iniciada_id: int, valor_dinheiro: int = 0) -> dict | None:
 
         dados_venda = self.validar_status.validar_status(venda_iniciada_id)
-        # Caixa será refatorado
         caixa_validado = ValidatorCaixa().validar_status_fechamento(caixa_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
         forma_pagamento_invalido = PagamentoInvalido().verificar_pagamento_invalido(venda_finalizada.forma_pagamento)
@@ -171,7 +192,7 @@ class VendaService:
         if temErros(troco_centavos): 
             return troco_centavos
 
-        #caixa = Caixa.from_dict(dados_caixa, caixa_id)
+        caixa = Caixa.from_dict(caixa_validado, caixa_id)
         venda_iniciada = VendaIniciada.from_dict(dados_venda, venda_iniciada_id)
 
         resultado_repository = self.venda_repository.finalizar_venda(
@@ -184,18 +205,6 @@ class VendaService:
 
         if temErros(resultado_repository): return resultado_repository
 
-        # Caixa será refatorado
-        """
-        pagamentos_caixa = PagamentosCaixa(
-            pagamento_id=None,
-            caixa_id=dados_caixa['caixa_id'],
-            forma_pagamento=resultado_repository['pagamento']['forma'],
-            valor_total_venda_centavos=dados_venda['valor_total_centavos'],
-            valor_pago_centavos=resultado_repository['pagamento']['valor_pago_centavos']
-        )
-        """
-        # Caixa será refatorado
-        # registro_caixa = self.caixa_service.inserir_pagamentos_caixa(caixa, pagamentos_caixa, troco_centavos)
         status_venda_iniciada = self.venda_repository.atualizar_status_venda(venda_iniciada_id)
 
         comprovante = self.comprovante.modelo_comprovante(

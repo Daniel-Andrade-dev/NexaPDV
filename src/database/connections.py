@@ -97,7 +97,23 @@ class Tabelas:
                 FOREIGN KEY (caixa_id) REFERENCES caixas(caixa_id)
             )
         """
-
+    
+    @staticmethod
+    def tabela_pagamentos():
+        return """
+            CREATE TABLE IF NOT EXISTS pagamentos (
+                pagamento_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                caixa_id INTEGER NOT NULL,
+                venda_finalizada_id INTEGER,
+                forma_pagamento TEXT,
+                valor_total_centavos INTEGER NOT NULL,
+                valor_pago_centavos INTEGER,
+                feito_em TEXT,
+                status TEXT NOT NULL DEFAULT "pendente",
+                FOREIGN KEY (caixa_id) REFERENCES caixas(caixa_id),
+                FOREIGN KEY (venda_finalizada_id) REFERENCES vendas_finalizadas(venda_finalizada_id)
+            )
+        """
 
 """
 Como o SQLite3 não existe DROP DATABASE.
@@ -132,7 +148,7 @@ class ConnectionDataBase:
             "tabela_itens_venda": Tabelas.tabela_itens_venda_iniciada(),
             "tabela_caixas": Tabelas.tabela_caixas(),
             #"tabela_fechamentos_caixa": Tabelas.tabela_fechamentos_caixa(),
-            #"tabela_pagamentos_caixa": Tabelas.tabela_pagamentos_caixa(),
+            "tabela_pagamentos": Tabelas.tabela_pagamentos(),
             "tabela_sangrias": Tabelas.tabela_sangrias()
         }
     
