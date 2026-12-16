@@ -46,7 +46,7 @@ class CaixaRepository:
             return error(status=400, error=True, msg="Caixa já está cadastrado")
 
     @verificar_erros_banco
-    def abertura_caixa(self, caixa: Caixa, valor_gaveta_centavos: int) -> dict:
+    def abertura_caixa(self, caixa: Caixa, valor_adicionado: int) -> dict:
 
         sql_query = """
             UPDATE
@@ -60,7 +60,7 @@ class CaixaRepository:
 
         with ConnectionDataBase().connect_sql() as conn:
             cur = conn.execute(sql_query, (
-                valor_gaveta_centavos,
+                valor_adicionado,
                 StatusCaixa.LIVRE,
                 caixa.caixa_id
             ))
@@ -70,8 +70,6 @@ class CaixaRepository:
                 "msg": f"Caixa {caixa.nome} está livre"
             }
 
-
-        
     @verificar_erros_banco
     def buscar_caixa_id(self, caixa_id: int) -> dict | None: 
 
@@ -86,7 +84,6 @@ class CaixaRepository:
             WHERE
                 caixa_id = ? 
         """
-
 
         with ConnectionDataBase().connect_sql() as conn:
             cur = conn.execute(sql_query, (caixa_id,))

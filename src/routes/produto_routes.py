@@ -15,7 +15,7 @@ def cadastrar_produto():
     payload = request.get_json()
 
     if not payload:
-        return jsonify({"erro": "Corpo da requisição inválido"}), 400
+        return jsonify({"status": 400, "error": True, "msg": "Corpo da requisição inválida"}), 400
 
     produto = Produto(
         codigo_produto=None,
@@ -56,7 +56,7 @@ def atualizar_produto(codigo_produto: int):
     payload = request.get_json()
 
     if not payload:
-        return jsonify({"erro": "Corpo da requisição inválido"}), 400
+        return jsonify({"status": 400, "error": True, "msg": "Corpo da requisição inválida"}), 400
     
     produto = Produto(
         codigo_produto=codigo_produto,

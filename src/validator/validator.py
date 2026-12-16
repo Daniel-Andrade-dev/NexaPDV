@@ -1,5 +1,6 @@
 from src.enums.status_caixa import StatusCaixa
 from src.enums.status_venda import StatusVenda
+
 from src.funcs.erros_retornados import error
 
 class Validator:
@@ -49,12 +50,28 @@ class ValidatorCaixa:
 
     def __init__(self):
         from src.repository.caixa_repository import CaixaRepository
+
         self.caixa_repository = CaixaRepository()
 
-    def validar_status_abertura(self, caixa_id: int):
+    def validar_busca(self, caixa_id: int):
         dados_caixa = self.caixa_repository.buscar_caixa_id(caixa_id)
 
-        if dados_caixa['status'] == StatusCaixa.LIVRE:
-            return error(status=400, error=True, msg=f"Caixa {dados_caixa['nome']} já está livre")
-
+        if dados_caixa is None:
+            return error(status=404, error=True, msg="Caixa não encontrado")
         return dados_caixa
+    
+    def validar_status_abertura(self, caixa_id: int) -> dict | None:
+        caixa_validado = self.validar_busca(caixa_id)
+
+        if caixa_validado['status'] == StatusCaixa.LIVRE:
+            return error(status=400, error=True, msg=f"Caixa '{caixa_validado['nome']}' já está livre.")
+
+        return caixa_validado
+
+    def validar_status_fechamento(self, caixa_id: int) -> dict | None:
+        caixa_validado = self.validar_busca(caixa_id)
+
+        if caixa_validado['status'] == StatusCaixa.FECHADO:
+            return error(status=400, error=True, msg=f"Caixa '{caixa_validado['caixa_id']}' está fechado.")
+
+        return caixa_validado

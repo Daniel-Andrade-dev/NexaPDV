@@ -1,6 +1,9 @@
 from src.models.venda.venda import VendaFinalizada
+
 from src.database.connections import ConnectionDataBase
+
 from src.enums.status_venda import StatusVenda
+
 from src.decorators.errors import verificar_erros_banco
 
 class VendaRepository:
@@ -26,7 +29,9 @@ class VendaRepository:
         """
 
         for item in itens:
+
             with ConnectionDataBase().connect_sql() as conn:
+
                 cur = conn.execute(sql, (
                     subtotal_centavos,
                     desconto_centavos,

@@ -12,8 +12,8 @@ class Caixa:
     @classmethod
     def from_dict(cls, dados: dict, caixa_id: int) -> Caixa:
         return cls(
-            caixa_id=caixa_id or dados['caixa_id'],
-            nome=dados['nome'],
-            valor_gaveta_centavos=dados['valor_gaveta_centavos'],
-            status=dados['status']
+            caixa_id=dados.get("caixa_id", caixa_id),
+            nome=dados.get("nome", None),
+            valor_gaveta_centavos=dados.get("valor_gaveta_centavos", 0),
+            status=dados.get("status", StatusCaixa.FECHADO)
         )

@@ -1,11 +1,13 @@
 from flask import jsonify, request, Blueprint
+
 from src.services.categoria_service import CategoriaService
+
 from src.models.categoria.categoria import Categoria
+
 from src.decorators.errors import verificar_erros_servidor
 
 categoria_bp = Blueprint("categoria", __name__)
 categoria_service = CategoriaService()
-
 
 @categoria_bp.route("/categorias", methods=["POST"])
 @verificar_erros_servidor
@@ -13,7 +15,7 @@ def adicionar_categoria():
     payload = request.get_json()
 
     if not payload:
-        return jsonify({"erro": "Corpo da requisição inválido"}), 400
+        return jsonify({"status": 400, "error": True, "msg": "Corpo da requisição inválida"}), 400
 
     categoria = Categoria(
         categoria_id=None,
@@ -55,7 +57,10 @@ def deletar_categoria(categoria_id: int):
 @verificar_erros_servidor
 def atualizar_categoria(categoria_id: int):
     payload = request.get_json()
-    
+
+    if not payload:
+        return jsonify({"status": 400, "error": True, "msg": "Corpo da requisição inválida"}), 400
+
     categoria = Categoria(
         categoria_id=categoria_id,
         nome=payload['nome'],

@@ -77,3 +77,26 @@ class SangriaCaixaRepository:
             valor_total_sangrias = cur.fetchone()
 
             return dict(valor_total_sangrias)
+
+    @verificar_erros_banco
+    def buscar_sangria_id(self, sangria_id: int) -> dict | None:
+
+        sql_query = """
+            SELECT
+                sangria_id,
+                caixa_id,
+                valor_sangria_centavos,
+                criada_em
+            FROM 
+                sangrias
+            WHERE 
+                sangria_id = ? 
+        """
+
+
+        with ConnectionDataBase().connect_sql() as conn:
+
+            cur = conn.execute(sql_query, (sangria_id,))
+            sangria = cur.fetchone()
+
+            return dict(sangria) if sangria is not None else None

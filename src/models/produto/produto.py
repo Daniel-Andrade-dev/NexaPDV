@@ -11,12 +11,12 @@ class Produto:
     status: StatusProduto = StatusProduto.ATIVO
 
     @classmethod
-    def from_dict(cls, dados: dict) -> Produto:
+    def from_dict(cls, dados: dict, codigo_produto: int) -> Produto:
         return cls(
-            codigo_produto=dados['codigo_produto'],
-            categoria_id=dados['categoria_id'],
-            nome_produto=dados['nome_produto'],
-            preco_unitario_centavos=dados['preco_unitario_centavos'],
-            estoque=dados['estoque'],
-            status=dados['status']
+            codigo_produto=dados.get("codigo_produto", codigo_produto),
+            categoria_id=dados.get("categoria_id", None),
+            nome_produto=dados.get("nome_produto", None),
+            preco_unitario_centavos=dados.get("preco_unitario_centavos", 0),
+            estoque=dados.get("estoque", 0),
+            status=dados.get("status", StatusProduto.ATIVO)
         )

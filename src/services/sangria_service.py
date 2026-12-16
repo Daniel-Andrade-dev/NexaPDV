@@ -62,6 +62,15 @@ class SangriaCaixaService:
             "valor_total_sangrias": total['valor_total_sangrias']
         }
 
+
+    def buscar_sangria_id(self, sangria_id: int) -> dict:
+
+        sangria = self.sangria_repository.buscar_sangria_id(sangria_id)
+
+        if sangria is None:
+            return error(status=404, error=True, msg="Sangria não encontrada")
+        return sangria
+
     
 
 

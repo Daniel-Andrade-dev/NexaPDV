@@ -7,7 +7,6 @@ from src.repository.caixa_repository import CaixaRepository
 from src.validator.validator import Validator, ValidatorCaixa
 
 
-
 class CaixaService:
 
     def __init__(self):
@@ -21,10 +20,9 @@ class CaixaService:
 
         return self.caixa_repository.cadastrar_caixa(caixa)
 
+    def abertura_caixa(self, caixa_id: int, valor_adicionado_centavos: int) -> dict | None:
 
-    def abertura_caixa(self, caixa_id: int, valor_gaveta_centavos: int) -> dict | None:
-
-        if not Validator().validar_negativos([valor_gaveta_centavos]):
+        if not Validator().validar_negativos([valor_adicionado_centavos]):
             return error(status=400, error=True, msg="Informe valores acima de 0")
         
         caixa_validado = self.validator_caixa.validar_status_abertura(caixa_id)
@@ -33,7 +31,7 @@ class CaixaService:
             return caixa_validado
 
         caixa = Caixa.from_dict(caixa_validado, caixa_id)
-        valor_adicionado = caixa.valor_gaveta_centavos + valor_gaveta_centavos
+        valor_adicionado = caixa.valor_gaveta_centavos + valor_adicionado_centavos
 
         return self.caixa_repository.abertura_caixa(caixa, valor_adicionado)
 

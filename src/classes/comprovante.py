@@ -7,7 +7,6 @@ from src.classes.convert_precos import ConvertPrecos
 from src.services.relatorios_service.relatorios_caixas_service import RelatoriosCaixasService
 from src.services.relatorios_service.relatorio_venda_service import RelatorioVendasService
 from src.repository.venda_repository import VendaRepository
-from src.enums.status_venda import StatusVenda
 
 LARGURA = 48
 

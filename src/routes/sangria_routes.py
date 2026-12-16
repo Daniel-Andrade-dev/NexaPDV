@@ -35,11 +35,17 @@ def inserir_sangria(caixa_id: int) -> tuple:
 
 @sangria_bp.get("/caixas/sangrias")
 @verificar_erros_servidor
-def listar_sangrias():
+def listar_sangrias() -> tuple:
     return jsonify(sangria_service.listar_sangria()), 200
 
 @sangria_bp.get("/caixas/sangrias/total/<int:caixa_id>")
 @verificar_erros_servidor
-def total_sangrias_feitas(caixa_id: int):
+def total_sangrias_feitas(caixa_id: int) -> tuple:
     resultado_service = sangria_service.total_sangrias_feitas(caixa_id)
+    return jsonify(resultado_service), resultado_service.get("status", 200)
+
+@sangria_bp.get("/caixas/sangria/<int:sangria_id>")
+@verificar_erros_servidor
+def buscar_sangria_id(sangria_id) -> tuple:
+    resultado_service = sangria_service.buscar_sangria_id(sangria_id)
     return jsonify(resultado_service), resultado_service.get("status", 200)

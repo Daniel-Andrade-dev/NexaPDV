@@ -25,7 +25,7 @@ def iniciar_vendas(caixa_id: int):
     payload = request.get_json()
 
     if not payload:
-        return jsonify({"erro": "Corpo da requisição inválida"}), 400
+        return jsonify({"status": 400, "error": True, "msg": "Corpo da requisição inválida"}), 400
 
     itens_vendas = []
 
@@ -35,8 +35,7 @@ def iniciar_vendas(caixa_id: int):
             venda_iniciada_id=None,
             quantidade_venda=item['quantidade_venda'],
             horario_iniciada=datetime.now().strftime("%H:%M"),
-            data_iniciada=datetime.now().strftime("%Y-%m-%d"),
-            status=StatusVenda.ABERTA
+            data_iniciada=datetime.now().strftime("%Y-%m-%d")
         )
 
         itens_vendas.append({

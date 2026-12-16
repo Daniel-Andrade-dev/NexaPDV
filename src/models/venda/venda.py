@@ -22,11 +22,11 @@ class VendaIniciada:
     @classmethod
     def from_dict(cls, dados: dict, venda_iniciada_id: int) -> VendaIniciada:
         return cls(
-            venda_iniciada_id=venda_iniciada_id or dados['venda_iniciada_id'],
-            quantidade_venda=dados['quantidade_venda'],
-            horario_iniciada=dados['horario_iniciada'],
-            data_iniciada=dados['data_iniciada'],
-            status=dados['status']
+            venda_iniciada_id=dados.get("venda_iniciada_id", venda_iniciada_id),
+            quantidade_venda=dados.get("quantidade_venda", 0),
+            horario_iniciada=dados.get("horario_iniciada", datetime.now().strftime("%H:%M")),
+            data_iniciada=dados.get("data_iniciada", datetime.now().strftime("%d/%m/%Y")),
+            status=dados.get("status", StatusVenda.ABERTA)
         )
 
 @dataclass

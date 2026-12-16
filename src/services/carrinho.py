@@ -1,4 +1,5 @@
 from src.models.produto.produto import Produto
+
 from src.models.venda.venda import VendaIniciada
 
 from src.funcs.erros_retornados import error
@@ -26,7 +27,7 @@ class Carrinho:
             "valor_total_produto": (
                 venda_iniciada.quantidade_venda * produto.preco_unitario_centavos
             ),
-            "status_venda": venda_iniciada.status
+            "status_venda": venda_iniciada.status.value
         }
 
         self.itens.append(itens) 

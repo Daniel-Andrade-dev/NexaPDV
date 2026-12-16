@@ -45,8 +45,6 @@ class VendaService:
         self.produto_service = ProdutoService()
         self.caixa_service = CaixaService()
         self.comprovante = Comprovante()
-        self.validar_status = ValidatorVenda()
-        self.validar_caixa = ValidatorCaixa()
 
     def calcular_troco_e_verificar(self, valor_total_centavos: int, valor_dinheiro_centavos: int) -> dict | int:
 
@@ -63,12 +61,12 @@ class VendaService:
     @medir_tempo_execucao
     def iniciar_venda(self, itens_vendas: list[dict], caixa_id: int) -> dict | None | list:
 
-        # Caixa será refotarado
-        #validator_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
+        caixa_validado = ValidatorCaixa().validar_status_fechamento(caixa_id)
+
         carrinho_obj = Carrinho() 
         verificar_carrinho = carrinho_obj.verificar_carrinho(itens_vendas)
 
-        #if temErros(validator_caixa): return validator_caixa
+        if temErros(caixa_validado): return caixa_validado
         if temErros(verificar_carrinho): return verificar_carrinho
 
         for item in itens_vendas:
@@ -89,11 +87,12 @@ class VendaService:
 
             if temErros(baixa_estoque): return baixa_estoque
 
-            produto = Produto.from_dict(dados_produto)
+            produto = Produto.from_dict(dados_produto, dados_produto['codigo_produto'])
             carrinho_obj.adicionar_ao_carrinho(item['venda_obj'], produto)
         
         subtotal_centavos = carrinho_obj.obter_valor_total_carrinho()
-        desconto_centavos = Desconto.aplicar_desconto(subtotal_centavos) 
+        # Desconto de 15% se o valor total for maior ou igual a 150.00
+        desconto_centavos = Desconto.aplicar_desconto(subtotal_centavos)
         valor_total_centavos = subtotal_centavos - desconto_centavos
 
         resultado_repository = self.venda_repository.inserir_venda_iniciada(
@@ -122,7 +121,7 @@ class VendaService:
     @medir_tempo_execucao
     def cancelar_venda(self, venda_iniciada_id: int) -> dict:
 
-        dados_venda = self.validar_status.validar_status_venda_cancelada(venda_iniciada_id)
+        dados_venda = ValidatorVenda().validar_status_venda_cancelada(venda_iniciada_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
 
         if temErros(dados_venda): return dados_venda    
@@ -147,17 +146,17 @@ class VendaService:
         }
 
     @medir_tempo_execucao
-    def finalizar_venda(self,caixa_id: int, venda_finalizada: VendaFinalizada, venda_iniciada_id: int, valor_dinheiro: int = 0) -> dict | None:
+    def finalizar_venda(self, caixa_id: int, venda_finalizada: VendaFinalizada, venda_iniciada_id: int, valor_dinheiro: int = 0) -> dict | None:
 
         dados_venda = self.validar_status.validar_status(venda_iniciada_id)
         # Caixa será refatorado
-        #dados_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
+        caixa_validado = ValidatorCaixa().validar_status_fechamento(caixa_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
         forma_pagamento_invalido = PagamentoInvalido().verificar_pagamento_invalido(venda_finalizada.forma_pagamento)
 
         response = []
 
-        for resultado in (dados_venda, itens, forma_pagamento_invalido):
+        for resultado in (dados_venda, caixa_validado, itens, forma_pagamento_invalido):
             if temErros(resultado):
                 return resultado
         
@@ -236,18 +235,18 @@ class VendaService:
     def finalizar_venda_pix(self, caixa_id: int, venda_finalizada: VendaFinalizada, venda_iniciada_id: int) -> dict | None:
 
         dados_venda = self.validar_status.validar_status(venda_iniciada_id)
-       # dados_caixa = self.validar_caixa.validar_status_fechamento_caixa(caixa_id)
+        caixa_validado = ValidatorCaixa().validar_status_fechamento(caixa_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
         forma_pagamento_invalido_pix = PagamentoInvalido().verificar_pagamento_pix_invalido(venda_finalizada.forma_pagamento)
         response = []
 
-        for resultado in (dados_venda, forma_pagamento_invalido_pix):
+        for resultado in (dados_venda, caixa_validado, forma_pagamento_invalido_pix):
             if temErros(resultado): 
                 return resultado
 
         troco_centavos = 0
 
-        #caixa = Caixa.from_dict(dados_caixa, caixa_id)
+       #caixa = Caixa.from_dict(caixa_validado, caixa_id)
         venda_iniciada = VendaIniciada.from_dict(dados_venda, venda_iniciada_id)
 
         resultado_repository = self.venda_repository.finalizar_venda(
