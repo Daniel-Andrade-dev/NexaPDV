@@ -1,14 +1,46 @@
 
 from src.models.pagamentos.pagamentos import Pagamento
+from src.models.venda.venda import VendaFinalizada
 
 from src.repository.pagamento_repository import PagamentosRepository
 
+from src.funcs.erros_retornados import error
 
+from datetime import datetime
 
 class PagamentoService:
 
     def __init__(self):
         self.pagamento_repository = PagamentosRepository()
 
-    def inserir_pagamentos(self, pagamentos: Pagamento) -> dict:
-        return self.pagamento_repository.inserir_pagamentos(pagamentos)
+    def inserir_pagamentos(self, pagamento: Pagamento) -> dict:
+
+        if not isinstance(pagamento, Pagamento):
+            return error(status=400, error=True, msg="Objeto inválido. Esperado tipo Pagamento")
+
+        return self.pagamento_repository.inserir_pagamentos(pagamento)
+
+
+    def atualizar_dados_pagamento(self, venda_finalizada_id: int, venda_finalizada: VendaFinalizada, pagamento: Pagamento) -> dict:
+
+        if not isinstance(pagamento, Pagamento):
+            return error(status=400, error=True, msg="Objeto inválido. Esperado tipo Pagamento")
+
+        dados_pagamento = {
+            "pagamento_id": pagamento.pagamento_id,
+            "venda_finalizada_id": venda_finalizada_id,
+            "forma_pagamento": venda_finalizada.forma_pagamento,
+            "feito_em": datetime.now().strftime("%d-%m-%YT%H:%M"),
+            "valor_pago_centavos": venda_finalizada.valor_pago_centavos
+        }
+
+        return self.pagamento_repository.atualizar_dados_pagamento(dados_pagamento)
+
+    def buscar_pagamento_id(self, pagamento_id: int) -> dict:
+
+        pagamento_buscado = self.pagamento_repository.buscar_pagamentos_id(pagamento_id)
+
+        if pagamento_buscado is None:
+            return error(status=404, error=True, msg="Pagamento ID não encontrado")
+        
+        return pagamento_buscado

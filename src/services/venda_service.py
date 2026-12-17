@@ -168,16 +168,17 @@ class VendaService:
         }
 
     @medir_tempo_execucao
-    def finalizar_venda(self, caixa_id: int, venda_finalizada: VendaFinalizada, venda_iniciada_id: int, valor_dinheiro: int = 0) -> dict | None:
+    def finalizar_venda(self, caixa_id: int, venda_finalizada: VendaFinalizada, venda_iniciada_id: int, pagamento_id: int, valor_dinheiro: int = 0) -> dict | None:
 
-        dados_venda = self.validar_status.validar_status(venda_iniciada_id)
+        dados_venda = ValidatorVenda().validar_status(venda_iniciada_id)
         caixa_validado = ValidatorCaixa().validar_status_fechamento(caixa_id)
+        pagamento_buscado = PagamentoService().buscar_pagamento_id(pagamento_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
         forma_pagamento_invalido = PagamentoInvalido().verificar_pagamento_invalido(venda_finalizada.forma_pagamento)
 
         response = []
 
-        for resultado in (dados_venda, caixa_validado, itens, forma_pagamento_invalido):
+        for resultado in (dados_venda, caixa_validado, pagamento_buscado, itens, forma_pagamento_invalido):
             if temErros(resultado):
                 return resultado
         
@@ -192,7 +193,8 @@ class VendaService:
         if temErros(troco_centavos): 
             return troco_centavos
 
-        caixa = Caixa.from_dict(caixa_validado, caixa_id)
+
+        pagamento = Pagamento.from_dict(pagamento_buscado, pagamento_id)
         venda_iniciada = VendaIniciada.from_dict(dados_venda, venda_iniciada_id)
 
         resultado_repository = self.venda_repository.finalizar_venda(
@@ -206,6 +208,11 @@ class VendaService:
         if temErros(resultado_repository): return resultado_repository
 
         status_venda_iniciada = self.venda_repository.atualizar_status_venda(venda_iniciada_id)
+        resultado_pagamento = PagamentoService().atualizar_dados_pagamento(
+            venda_finalizada_id=resultado_repository['venda_finalizada_id'],
+            venda_finalizada=venda_finalizada,
+            pagamento=pagamento
+        )
 
         comprovante = self.comprovante.modelo_comprovante(
             itens=itens,
@@ -224,7 +231,7 @@ class VendaService:
             "venda": resultado_repository,
             "msg_comprovante": self.comprovante.criar_arquivo_comprovante(venda_iniciada, comprovante),
             "status_venda_iniciada": status_venda_iniciada,
-            "resultado_pagamento_caixa": "EM REFATORAÇÃO"
+            "pagamento": resultado_pagamento
         })
 
         return VendaResponseFormat.response_api_venda_finalizada(response)

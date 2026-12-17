@@ -77,6 +77,7 @@ def finalizar_vendas(venda_iniciada_id: int):
         payload['caixa_id'],
         venda_finalizada,
         venda_iniciada_id,
+        payload['pagamento_id'],
         payload['valor_dinheiro_centavos']
     )
 

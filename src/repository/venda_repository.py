@@ -97,9 +97,10 @@ class VendaRepository:
                 valor_total_centavos,
                 valor_pago_centavos,
                 status,
+                troco_centavos,
                 horario_finalizada,
                 data_finalizada
-            ) VALUES(?,?,?,?,?,?)
+            ) VALUES(?,?,?,?,?,?,?)
         """
 
         with ConnectionDataBase().connect_sql() as conn:
@@ -108,6 +109,7 @@ class VendaRepository:
                 valor_total_centavos,
                 venda.valor_pago_centavos,
                 venda.status,
+                troco_centavos,
                 horario,
                 data
             ))

@@ -70,6 +70,7 @@ class Tabelas:
                 valor_total_centavos INTEGER NOT NULL,
                 valor_pago_centavos INTEGER NOT NULL,
                 status TEXT DEFAULT "concluida" NOT NULL,
+                troco_centavos INTEGER NOT NULL,
                 horario_finalizada TEXT NOT NULL,
                 data_finalizada DATE NOT NULL
             );

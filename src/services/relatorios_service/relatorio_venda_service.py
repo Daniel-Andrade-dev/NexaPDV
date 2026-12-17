@@ -29,6 +29,7 @@ class RelatorioVendasService:
             "valor_total": ConvertPrecos().convert_centavos(dados['valor_total_centavos']),
             "valor_pago": ConvertPrecos().convert_centavos(dados['valor_pago_centavos']),
             "status": dados['status'],
+            "troco_centavos": dados['troco_centavos'],
             "finalizada_em": f"{dados['data_finalizada']}T{dados['horario_finalizada']}"
         } for dados in dados_retornados]
 

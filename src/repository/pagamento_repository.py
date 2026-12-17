@@ -5,11 +5,13 @@ from src.database.connections import ConnectionDataBase
 
 from src.decorators.errors import verificar_erros_banco
 
+from src.enums.status_pagamento import StatusPagamento
 
 class PagamentosRepository:
 
     @verificar_erros_banco
     def inserir_pagamentos(self, pagamentos: Pagamento) -> dict:
+
         sql_query = """
             INSERT INTO pagamentos (
                 caixa_id,
@@ -65,9 +67,8 @@ class PagamentosRepository:
             FROM 
                 pagamentos
             WHERE 
-                pagamento_id
+                pagamento_id = ?
         """
-
 
         with ConnectionDataBase().connect_sql() as conn:
 
@@ -75,3 +76,35 @@ class PagamentosRepository:
             pagamento = cur.fetchone()
 
             return dict(pagamento) if pagamento is not None else None
+
+
+    @verificar_erros_banco
+    def atualizar_dados_pagamento(self, dados_pagamento: dict) -> dict:
+
+        sql_query = """
+            UPDATE
+                pagamentos
+            SET 
+                venda_finalizada_id = ?,
+                forma_pagamento = ?,
+                valor_pago_centavos = ?,
+                feito_em = ?,
+                status = ?
+            WHERE
+                pagamento_id = ?
+        """
+
+        with ConnectionDataBase().connect_sql() as conn:
+
+            cur = conn.execute(sql_query, (
+                dados_pagamento.get("venda_finalizada_id", None),
+                dados_pagamento.get("forma_pagamento", None),
+                dados_pagamento.get("valor_pago_centavos", 0),
+                dados_pagamento.get("feito_em", None),
+                StatusPagamento.PAGO,
+                dados_pagamento.get("pagamento_id", None)
+            ))
+
+            return {
+                "sucesso": "Dados do pagamento atualizado com sucesso" if cur.rowcount > 0 else "Ocorreu um erro para atualizar os dados do pagamento",
+            }

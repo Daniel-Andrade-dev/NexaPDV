@@ -40,6 +40,7 @@ class RelatorioVendasRepository:
                 valor_total_centavos,
                 valor_pago_centavos,
                 status,
+                troco_centavos,
                 horario_finalizada,
                 data_finalizada
             FROM
