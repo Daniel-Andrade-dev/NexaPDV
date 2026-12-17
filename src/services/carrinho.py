@@ -17,13 +17,13 @@ class Carrinho:
         ) if not itens else True
 
     def adicionar_ao_carrinho(self, venda_iniciada: VendaIniciada, produto: Produto) -> list:
+        
         itens = {
             "codigo_produto": produto.codigo_produto,
             "produto": produto.nome_produto,
             "preco_unitario_centavos": produto.preco_unitario_centavos,
             "quantidade_venda": venda_iniciada.quantidade_venda,
-            "horario_iniciada": venda_iniciada.horario_iniciada,
-            "data_iniciada": venda_iniciada.data_iniciada,
+            "iniciada_em": venda_iniciada.iniciada_em,
             "valor_total_produto": (
                 venda_iniciada.quantidade_venda * produto.preco_unitario_centavos
             ),

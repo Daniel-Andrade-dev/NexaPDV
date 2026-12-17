@@ -4,19 +4,11 @@ from src.enums.status_venda import StatusVenda
 from datetime import datetime
 
 
-"""
-Adicionar na class VendaIniciada
-1 - Subtotal
-2 - Desconto
-3 - Total 
-"""
-
 @dataclass
 class VendaIniciada:
     venda_iniciada_id: int 
     quantidade_venda: int
-    horario_iniciada: datetime
-    data_iniciada: datetime
+    iniciada_em: datetime = datetime.now().strftime("%d-%m-%YT%H:%M")
     status: StatusVenda = StatusVenda.ABERTA
 
     @classmethod
@@ -24,8 +16,7 @@ class VendaIniciada:
         return cls(
             venda_iniciada_id=dados.get("venda_iniciada_id", venda_iniciada_id),
             quantidade_venda=dados.get("quantidade_venda", 0),
-            horario_iniciada=dados.get("horario_iniciada", datetime.now().strftime("%H:%M")),
-            data_iniciada=dados.get("data_iniciada", datetime.now().strftime("%d/%m/%Y")),
+            iniciada_em=dados.get("iniciada_em", datetime.now().strftime("%d-%m-%YT%H:%M")),
             status=dados.get("status", StatusVenda.ABERTA)
         )
 

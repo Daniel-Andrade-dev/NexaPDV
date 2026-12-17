@@ -16,16 +16,16 @@ class VendaRepository:
         subtotal_centavos: int, 
         valor_total_centavos: int
     )-> dict:
+        
         sql = """
             INSERT INTO vendas_iniciadas (
                 subtotal_centavos,
                 desconto_centavos,
                 valor_total_centavos,
                 quantidade_venda,
-                horario_iniciada,
-                data_iniciada,
+                iniciada_em,
                 status
-            ) VALUES(?,?,?,?,?,?,?)
+            ) VALUES(?,?,?,?,?,?)
         """
 
         for item in itens:
@@ -37,8 +37,7 @@ class VendaRepository:
                     desconto_centavos,
                     valor_total_centavos,
                     item.get('quantidade_venda', {}),
-                    item.get('horario_iniciada', {}),
-                    item.get('data_iniciada', {}),
+                    item.get("iniciada_em", {}),
                     item.get('status_venda', {})
                 ))
 
@@ -46,7 +45,7 @@ class VendaRepository:
 
                 return {    
                     "venda_iniciada_id": venda_iniciada_id,
-                    "iniciada_em": f"{item['data_iniciada']}T{item['horario_iniciada']}",
+                    "iniciada_em": item['iniciada_em'],
                     "status": item['status_venda'],
                     "valores": {
                         "desconto_centavos": desconto_centavos,

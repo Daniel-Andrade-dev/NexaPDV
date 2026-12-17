@@ -67,7 +67,7 @@ class VendaService:
 
         carrinho_obj = Carrinho() 
         verificar_carrinho = carrinho_obj.verificar_carrinho(itens_vendas)
-
+        
         if temErros(caixa_validado): return caixa_validado
         if temErros(verificar_carrinho): return verificar_carrinho
 
@@ -91,7 +91,7 @@ class VendaService:
 
             produto = Produto.from_dict(dados_produto, dados_produto['codigo_produto'])
             carrinho_obj.adicionar_ao_carrinho(item['venda_obj'], produto)
-        
+            
         subtotal_centavos = carrinho_obj.obter_valor_total_carrinho()
         # Desconto de 15% se o valor total for maior ou igual a 150.00
         desconto_centavos = Desconto.aplicar_desconto(subtotal_centavos)

@@ -33,8 +33,6 @@ def iniciar_vendas(caixa_id: int):
         venda = VendaIniciada(
             venda_iniciada_id=None,
             quantidade_venda=item['quantidade_venda'],
-            horario_iniciada=datetime.now().strftime("%H:%M"),
-            data_iniciada=datetime.now().strftime("%Y-%m-%d")
         )
 
         itens_vendas.append({

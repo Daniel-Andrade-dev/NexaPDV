@@ -40,8 +40,7 @@ class Tabelas:
                 desconto_centavos INTEGER NOT NULL,
                 valor_total_centavos INTEGER NOT NULL,
                 quantidade_venda INTEGER NOT NULL,
-                horario_iniciada TEXT NOT NULL,
-                data_iniciada DATE NOT NULL,
+                iniciada_em TEXT DEFAULT CURRENT_TIMESTAMP,
                 status TEXT DEFAULT "aberta" NOT NULL
             );
         """

@@ -20,7 +20,8 @@ class PagamentoService:
 
         return self.pagamento_repository.inserir_pagamentos(pagamento)
 
-
+    # A função recebe o ID da venda finalizada, poís quando finaliza a venda o repository retorna o ID da venda.
+    # Caso for pega pelo objeto irá retorna None, poís o objeto da venda ainda está sendo criado.
     def atualizar_dados_pagamento(self, venda_finalizada_id: int, venda_finalizada: VendaFinalizada, pagamento: Pagamento) -> dict:
 
         if not isinstance(pagamento, Pagamento):
