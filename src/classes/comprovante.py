@@ -96,26 +96,3 @@ class Comprovante:
         ])
 
         return "\n".join(linhas) + "\n"
-
-
-    # A função e usada para ser consumida por um endpoint para API
-    # Ela apenas busca pagamento, venda iniciada e os itens da venda iniciada
-
-    """
-    Verificar se a venda iniciada está com o status concluída para poder consultar o comprovante
-    """
-
-    def consultar_comprovante_api(self, venda_iniciada_id: int, pagamento_id: int) -> dict:
-        # Caixa será refatorado
-        # pagamento = self.caixa_service.buscar_pagamentos_id(pagamento_id) 
-        venda_iniciada = self.venda_relatorio_service.buscar_vendas_iniciadas(venda_iniciada_id)
-        itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
-
-        if "erro" in venda_iniciada: return venda_iniciada
-
-        return {
-            "itens": itens,
-            "venda": venda_iniciada
-        }
-
-

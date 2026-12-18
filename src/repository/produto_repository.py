@@ -8,14 +8,7 @@ class ProdutoRepository:
 
     @verificar_erros_banco
     def inserir_produto(self, categoria_id: int, produto: Produto) -> dict:
-
-        if not isinstance(produto, Produto):
-            return {
-                "sucesso": False,
-                "dados": None,
-                "erro": "Objeto inválido. Esperado tipo Produto."
-            }
-
+        
         try:
             with ConnectionDataBase().connect_sql() as conn:
                 sql = """
@@ -54,6 +47,7 @@ class ProdutoRepository:
 
     @verificar_erros_banco
     def buscar_produto(self, codigo_produto: int) -> dict:
+
         with ConnectionDataBase().connect_sql() as conn:
             sql = """
                 SELECT
@@ -78,6 +72,7 @@ class ProdutoRepository:
 
     @verificar_erros_banco
     def baixa_estoque(self, codigo_produto: int, novo_estoque: int) -> dict:
+
         sql = """
             UPDATE
                 produtos
@@ -135,13 +130,6 @@ class ProdutoRepository:
 
     @verificar_erros_banco
     def atualizar_produto(self, categoria_id: int, produto: Produto) -> dict:
-
-        if not isinstance(produto, Produto):
-            return {
-                "sucesso": False,
-                "dados": None,
-                "erro": "Objeto inválido. Esperado tipo Produto."
-            }
 
         with ConnectionDataBase().connect_sql() as conn:
             sql = """

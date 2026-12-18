@@ -43,7 +43,6 @@ class FechamentoCaixaService:
             if pagamento['forma_pagamento'] == "dinheiro":
                 pagamentos_dinheiro = pagamento['valor']
 
-
         valor_esperado = self.calcular_valor_esperado(
             caixa_validado['valor_gaveta_centavos'], 
             pagamentos_dinheiro, 

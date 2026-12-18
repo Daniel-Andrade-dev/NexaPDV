@@ -9,9 +9,6 @@ class CategoriaRepository:
     @verificar_erros_banco
     def adicionar_categoria(self, categoria: Categoria) -> dict:
 
-        if not isinstance(categoria, Categoria):
-            return {"erro": "Objeto inválido. Esperado tipo categoria"}
-
         try:
             with ConnectionDataBase().connect_sql() as conn:
                 sql = """
@@ -60,9 +57,6 @@ class CategoriaRepository:
     @verificar_erros_banco
     def deletar_categoria(self, categoria: Categoria) -> dict:
 
-        if not isinstance(categoria, Categoria):
-            return {"erro": "Objeto inválido. Esperado tipo categoria"}
-
         with ConnectionDataBase().connect_sql() as conn:
             sql = """
                 DELETE
@@ -80,9 +74,6 @@ class CategoriaRepository:
 
     @verificar_erros_banco
     def atualizar_categoria(self, categoria: Categoria) -> dict:
-
-        if not isinstance(categoria, Categoria):
-            return {"erro": "Objeto inválido. Esperado tipo categoria"}
 
         with ConnectionDataBase().connect_sql() as conn:
             sql = """
@@ -108,6 +99,7 @@ class CategoriaRepository:
 
     @verificar_erros_banco
     def listar_categorias(self) -> list[dict]:
+        
         with ConnectionDataBase().connect_sql() as conn:
             sql = """
                 SELECT

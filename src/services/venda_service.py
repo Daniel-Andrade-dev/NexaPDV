@@ -1,38 +1,30 @@
-# Bibliotecas Nativas
+
 from datetime import datetime
 import base64
 import io
 
-# Bibliotecas de Terceiros
 import qrcode
 
-# Módulos de Modelos
-from src.models.caixa.caixa import Caixa
 from src.models.produto.produto import Produto
 from src.models.venda.venda import VendaFinalizada, VendaIniciada
 from src.models.pagamentos.pagamentos import Pagamento
 
-# Enums
 from src.enums.forma_pagamento import FormaPagamentos
 from src.enums.status_produto import StatusProduto
 
-# Serviços
 from src.services.caixa_service import CaixaService
 from src.services.carrinho import Carrinho
 from src.services.produto_service import ProdutoService
 from src.services.relatorios_service.relatorio_venda_service import RelatorioVendasService
 from src.services.pagamentos_service import PagamentoService
 
-# Classes Utilitárias e de Formatação
 from src.classes.comprovante import Comprovante
 from src.classes.desconto import Desconto
 from src.classes.pagamento_invalido import PagamentoInvalido
 from src.classes.response_format import CarrinhoResponseFormat, VendaResponseFormat
 
-# Repositórios
 from src.repository.venda_repository import VendaRepository
 
-# Decorators, Validadores e Funções de Erro
 from src.decorators.time_func import medir_tempo_execucao
 from src.funcs.erros_retornados import error, temErros
 from src.validator.validator import Validator, ValidatorCaixa, ValidatorVenda
@@ -197,7 +189,6 @@ class VendaService:
         if temErros(troco_centavos): 
             return troco_centavos
 
-
         pagamento = Pagamento.from_dict(pagamento_buscado, pagamento_id)
         venda_iniciada = VendaIniciada.from_dict(dados_venda, venda_iniciada_id)
 
@@ -309,7 +300,3 @@ class VendaService:
         })
 
         return VendaResponseFormat.response_api_venda_finalizada(response)
-
-
-    def comprovante_venda(self, venda_iniciada_id: int, pagamento_id: int):
-        pass

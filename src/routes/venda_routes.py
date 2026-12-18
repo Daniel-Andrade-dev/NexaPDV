@@ -103,7 +103,7 @@ def finalizar_vendas_pix(venda_iniciada_id: int):
         valor_pago_centavos=valor_total_centavos['valor_total_centavos'],
         status=StatusVenda.CONCLUIDA
     )
-    print(venda_finalizada)
+
     resultado_service = venda_service.finalizar_venda_pix(payload['caixa_id'], venda_finalizada, venda_iniciada_id)
 
     if "error" in resultado_service:
@@ -129,7 +129,3 @@ def cancelar_vendas(venda_iniciada_id: int):
         return jsonify(resultado_service), resultado_service.get("status", 400)
 
     return jsonify(resultado_service), 200
-
-@venda_bp.get("/vendas/consulta_comprovante/<int:venda_iniciada_id>")
-def consulta_comprovante(venda_iniciada_id: int):
-    pass

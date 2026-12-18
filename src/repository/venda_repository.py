@@ -145,6 +145,7 @@ class VendaRepository:
 
     @verificar_erros_banco
     def atualizar_status_venda(self, venda_iniciada_id: int) -> dict | bool:
+        
         sql = """
             UPDATE
                 vendas_iniciadas
@@ -168,6 +169,7 @@ class VendaRepository:
 
     @verificar_erros_banco
     def cancelar_venda(self, venda_iniciada_id: int) -> dict:
+
         sql = """
             UPDATE
                 vendas_iniciadas

@@ -43,7 +43,6 @@ def buscar_categoria(categoria_id: int):
 def listar_categorias():
     return jsonify(categoria_service.categorias_cadastradas()), 200
 
-
 @categoria_bp.route("/categorias/<int:categoria_id>", methods=["DELETE"])
 @verificar_erros_servidor
 def deletar_categoria(categoria_id: int):

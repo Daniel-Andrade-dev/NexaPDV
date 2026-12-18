@@ -21,7 +21,6 @@ def inserir_sangria(caixa_id: int) -> tuple:
     if not payload:
         return jsonify({"status": 400, "error": True, "msg": "Corpo da requisição inválida"}), 400
 
-
     sangria_caixa = SangriaCaixa(
         sangria_id=None,
         caixa_id=caixa_id,
