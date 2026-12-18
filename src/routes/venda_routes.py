@@ -67,8 +67,7 @@ def finalizar_vendas(venda_iniciada_id: int):
             payload['valor_dinheiro_centavos'] 
             if payload['forma_pagamento'] == "dinheiro"
             else valor_total_centavos['valor_total_centavos']
-        ),
-        status=StatusVenda.CONCLUIDA
+        )
     )
 
     resultado_service = venda_service.finalizar_venda(
@@ -90,7 +89,7 @@ def finalizar_vendas_pix(venda_iniciada_id: int):
     payload = request.get_json()
 
     if not payload:
-        return jsonify({"erro": "Corpo da requisição inválida"}), 400
+        return jsonify({"status": 400, "error": True, "msg": "Corpo da requisição inválida"}), 400
 
     valor_total_centavos = relatorio_venda_service.buscar_vendas_iniciadas(venda_iniciada_id)
 
@@ -119,7 +118,12 @@ def qrcode():
 @venda_bp.put("/vendas/cancelar_vendas/<int:venda_iniciada_id>")
 @verificar_erros_servidor
 def cancelar_vendas(venda_iniciada_id: int):
-    resultado_service = venda_service.cancelar_venda(venda_iniciada_id)
+    payload = request.get_json()
+
+    if not payload:
+        return jsonify({"status": 400, "error": True, "msg": "Corpo da requisição inválida"}), 400
+    
+    resultado_service = venda_service.cancelar_venda(payload['pagamento_id'],venda_iniciada_id)
 
     if "error" in resultado_service:
         return jsonify(resultado_service), resultado_service.get("status", 400)

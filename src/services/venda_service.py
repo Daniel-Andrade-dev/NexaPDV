@@ -141,7 +141,7 @@ class VendaService:
         return VendaResponseFormat.response_api_venda_iniciada(response)
 
     @medir_tempo_execucao
-    def cancelar_venda(self, venda_iniciada_id: int) -> dict:
+    def cancelar_venda(self, pagamento_id: int, venda_iniciada_id: int) -> dict:
 
         dados_venda = ValidatorVenda().validar_status_venda_cancelada(venda_iniciada_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
@@ -161,9 +161,13 @@ class VendaService:
             )
 
             response_produto.append(response)
-            
+
+        resultado_cancelamento_pagamento = PagamentoService().cancelamento_pagamento(pagamento_id)
+        resultado_cancelamento_venda = self.venda_repository.cancelar_venda(dados_venda['venda_iniciada_id'])
+        
         return {
-            "resultado_venda_cancelada": self.venda_repository.cancelar_venda(dados_venda['venda_iniciada_id']),
+            "venda_cancelada": resultado_cancelamento_venda,
+            "pagamento_cancelado": resultado_cancelamento_pagamento,
             "resultado_produto": response_produto
         }
 
@@ -198,11 +202,9 @@ class VendaService:
         venda_iniciada = VendaIniciada.from_dict(dados_venda, venda_iniciada_id)
 
         resultado_repository = self.venda_repository.finalizar_venda(
-            venda=venda_finalizada,
+            venda_finalizada=venda_finalizada,
             valor_total_centavos=dados_venda['valor_total_centavos'],
             troco_centavos=troco_centavos,
-            horario=datetime.now().strftime("%H:%M"),
-            data=datetime.now().strftime("%Y-%m-%d")
         )
 
         if temErros(resultado_repository): return resultado_repository

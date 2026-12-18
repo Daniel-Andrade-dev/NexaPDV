@@ -39,7 +39,7 @@ class ValidatorVenda:
         dados_venda = self.relatorio_venda_iniciada.buscar_vendas_iniciadas(venda_iniciada_id)
     
         if dados_venda['status'] == StatusVenda.CONCLUIDA: 
-            return error(status=400, error=True, msg="Venda está cancelada não e possível concluir")
+            return error(status=400, error=True, msg="Não é possível cancelar vendas concluídas")
 
         if dados_venda['status'] == StatusVenda.CANCELADA: 
             return error(status=400, error=True, msg="A venda iniciada já está cancelada")

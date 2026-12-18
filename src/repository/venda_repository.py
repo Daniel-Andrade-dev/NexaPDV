@@ -81,14 +81,7 @@ class VendaRepository:
             conn.executemany(sql, dados_itens)
 
     @verificar_erros_banco
-    def finalizar_venda(
-        self, 
-        venda: VendaFinalizada, 
-        valor_total_centavos: int, 
-        troco_centavos: int, 
-        horario, 
-        data
-    ) -> dict:
+    def finalizar_venda(self, venda_finalizada: VendaFinalizada, valor_total_centavos: int, troco_centavos: int, ) -> dict:
         
         sql = """
             INSERT INTO vendas_finalizadas (
@@ -97,31 +90,29 @@ class VendaRepository:
                 valor_pago_centavos,
                 status,
                 troco_centavos,
-                horario_finalizada,
-                data_finalizada
-            ) VALUES(?,?,?,?,?,?,?)
+                finalizada_em
+            ) VALUES(?,?,?,?,?,?)
         """
 
         with ConnectionDataBase().connect_sql() as conn:
             cur = conn.execute(sql, (
-                venda.forma_pagamento,
+                venda_finalizada.forma_pagamento,
                 valor_total_centavos,
-                venda.valor_pago_centavos,
-                venda.status,
+                venda_finalizada.valor_pago_centavos,
+                venda_finalizada.status.value,
                 troco_centavos,
-                horario,
-                data
+                venda_finalizada.finalizada_em
             ))
 
             venda_finalizada_id = cur.lastrowid
 
             return {
                 "venda_finalizada_id": venda_finalizada_id,
-                "status_venda_finalizada": venda.status,
-                "finalizada_em": f"{data}T{horario}",
+                "status_venda_finalizada": venda_finalizada.status.value,
+                "finalizada_em": venda_finalizada.finalizada_em,
                 "pagamento": {
-                    "forma": venda.forma_pagamento,
-                    "valor_pago_centavos": venda.valor_pago_centavos,
+                    "forma": venda_finalizada.forma_pagamento,
+                    "valor_pago_centavos": venda_finalizada.valor_pago_centavos,
                     "troco_centavos": troco_centavos
                 },
             }

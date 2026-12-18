@@ -108,3 +108,27 @@ class PagamentosRepository:
             return {
                 "sucesso": "Dados do pagamento atualizado com sucesso" if cur.rowcount > 0 else "Ocorreu um erro para atualizar os dados do pagamento",
             }
+
+
+    @verificar_erros_banco
+    def cancelamento_pagamento(self, pagamento_id: int) -> dict:
+
+        sql_query = """
+            UPDATE
+                pagamentos
+            SET
+                status = ? 
+            WHERE
+                pagamento_id = ?
+        """
+
+        with ConnectionDataBase().connect_sql() as conn:
+
+            cur = conn.execute(sql_query, (
+                StatusPagamento.CANCELADO,
+                pagamento_id
+            ))
+
+            return {
+                "sucesso": "Pagamento cancelado" if cur.rowcount > 0 else "Não foi possível cancelar o pagamento"
+            }

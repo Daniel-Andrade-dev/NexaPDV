@@ -17,7 +17,7 @@ class RelatorioVendasService:
             "valor_total": ConvertPrecos().convert_centavos(dados['valor_total_centavos']),
             "quantidade_venda": dados['quantidade_venda'],
             "status": dados['status'],
-            "iniciada_em": f"{dados['data_iniciada']}T{dados['horario_iniciada']}"
+            "iniciada_em": dados['iniciada_em']
         } for dados in dados_retornados]
     
     def tratar_dados_vendas_finalizadas(self, dados_retornados: list[dict]) -> list[dict]:
@@ -30,7 +30,7 @@ class RelatorioVendasService:
             "valor_pago": ConvertPrecos().convert_centavos(dados['valor_pago_centavos']),
             "status": dados['status'],
             "troco_centavos": dados['troco_centavos'],
-            "finalizada_em": f"{dados['data_finalizada']}T{dados['horario_finalizada']}"
+            "finalizada_em": dados['finalizada_em']
         } for dados in dados_retornados]
 
     def vendas_iniciadas(self) -> list[dict]:

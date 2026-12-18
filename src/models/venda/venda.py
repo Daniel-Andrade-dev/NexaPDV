@@ -26,4 +26,5 @@ class VendaFinalizada:
     forma_pagamento: FormaPagamentos
     valor_total_centavos: int 
     valor_pago_centavos: int
+    finalizada_em: datetime = datetime.now().strftime("%d-%m-%YT%H:%M")
     status: StatusVenda = StatusVenda.CONCLUIDA

@@ -4,7 +4,9 @@ from src.models.venda.venda import VendaFinalizada
 
 from src.repository.pagamento_repository import PagamentosRepository
 
-from src.funcs.erros_retornados import error
+from src.funcs.erros_retornados import error, temErros
+
+from src.enums.status_pagamento import StatusPagamento
 
 from datetime import datetime
 
@@ -45,3 +47,21 @@ class PagamentoService:
             return error(status=404, error=True, msg="Pagamento ID não encontrado")
         
         return pagamento_buscado
+
+    def cancelamento_pagamento(self, pagamento_id: int) -> dict:
+
+        if not pagamento_id:
+            return error(status=400, error=True, msg="O ID do pagamento e obrigatório")
+
+        pagamento_buscado = self.buscar_pagamento_id(pagamento_id)
+
+        if temErros(pagamento_buscado):
+            return pagamento_buscado
+
+        if pagamento_buscado['status'] == StatusPagamento.PAGO:
+            return error(status=400, error=True, msg="Não é possível cancelar pagamentos PAGOS")
+
+        if pagamento_buscado['status'] == StatusPagamento.CANCELADO:
+            return error(status=400, error=True, msg="O pagamento já está CANCELADO")
+
+        return self.pagamento_repository.cancelamento_pagamento(pagamento_buscado['pagamento_id'])

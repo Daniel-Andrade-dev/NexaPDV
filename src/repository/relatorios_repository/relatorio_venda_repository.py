@@ -13,8 +13,7 @@ class RelatorioVendasRepository:
                 desconto_centavos,
                 valor_total_centavos,
                 quantidade_venda,
-                horario_iniciada,
-                data_iniciada,
+                iniciada_em,
                 status
             FROM 
                 vendas_iniciadas
@@ -41,8 +40,7 @@ class RelatorioVendasRepository:
                 valor_pago_centavos,
                 status,
                 troco_centavos,
-                horario_finalizada,
-                data_finalizada
+                finalizada_em
             FROM
                 vendas_finalizadas
             ORDER BY venda_finalizada_id ASC
@@ -66,8 +64,7 @@ class RelatorioVendasRepository:
                 desconto_centavos,
                 valor_total_centavos,
                 quantidade_venda,
-                horario_iniciada,
-                data_iniciada,
+                iniciada_em,
                 status
             FROM 
                 vendas_iniciadas
@@ -91,8 +88,7 @@ class RelatorioVendasRepository:
                 valor_total_centavos,
                 valor_pago_centavos,
                 status,
-                horario_finalizada,
-                data_finalizada
+                finalizada_em
             FROM
                 vendas_finalizadas
             WHERE
