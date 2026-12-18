@@ -96,6 +96,20 @@ class Tabelas:
                 FOREIGN KEY (caixa_id) REFERENCES caixas(caixa_id)
             )
         """
+
+    @staticmethod
+    def tabela_fechamento_caixas():
+        return """
+            CREATE TABLE IF NOT EXISTS fechamento_caixas (
+                fechamento_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                caixa_id INTEGER NOT NULL,
+                valor_contado_centavos INTEGER NOT NULL,
+                valor_esperado_centavos INTEGER NOT NULL,
+                diferenca_centavos INTEGER NOT NULL,
+                fechamento_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (caixa_id) REFERENCES caixas(caixa_id)
+            )
+        """
     
     @staticmethod
     def tabela_pagamentos():
@@ -146,7 +160,7 @@ class ConnectionDataBase:
             "tabela_vendas_finalizadas": Tabelas.tabela_vendas_finalizadas(),
             "tabela_itens_venda": Tabelas.tabela_itens_venda_iniciada(),
             "tabela_caixas": Tabelas.tabela_caixas(),
-            #"tabela_fechamentos_caixa": Tabelas.tabela_fechamentos_caixa(),
+            "tabela_fechamentos_caixa": Tabelas.tabela_fechamento_caixas(),
             "tabela_pagamentos": Tabelas.tabela_pagamentos(),
             "tabela_sangrias": Tabelas.tabela_sangrias()
         }

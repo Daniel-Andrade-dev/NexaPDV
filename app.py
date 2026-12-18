@@ -8,6 +8,7 @@ from src.routes.venda_routes import venda_bp
 from src.routes.relatorio_venda_routes import relatorio_venda_bp
 from src.routes.relatorio_produto_routes import relatorio_produto_bp
 from src.routes.sangria_routes import sangria_bp
+from src.routes.fechamento_caixa_routes import fechamento_caixa_bp
 
 BLUEPRINTS = [
     caixa_bp,
@@ -16,7 +17,8 @@ BLUEPRINTS = [
     venda_bp,
     relatorio_produto_bp,
     relatorio_venda_bp,
-    sangria_bp
+    sangria_bp,
+    fechamento_caixa_bp
 ]
 
 def create_app() -> Flask:

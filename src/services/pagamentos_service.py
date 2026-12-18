@@ -65,3 +65,7 @@ class PagamentoService:
             return error(status=400, error=True, msg="O pagamento já está CANCELADO")
 
         return self.pagamento_repository.cancelamento_pagamento(pagamento_buscado['pagamento_id'])
+
+
+    def total_pagamentos_feitos(self, caixa_id: int) -> list[dict]:
+        return self.pagamento_repository.total_pagamentos_feitos(caixa_id)

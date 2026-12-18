@@ -42,3 +42,17 @@ class CaixaService:
             return error(status=404, error=True, msg="Caixa não encontrado")
 
         return dados_caixa
+
+    def reforco_caixa(self, caixa_id: int, valor_reforco_centavos: int) -> dict | None:
+
+        if not Validator().validar_negativos([valor_reforco_centavos]):
+            return error(status=400, error=True, msg="Informe valores acima de 0")
+        
+        caixa_validado = self.validator_caixa.validar_status_fechamento(caixa_id)
+
+        if temErros(caixa_validado):
+            return caixa_validado
+
+        reforco = caixa_validado['valor_gaveta_centavos'] + valor_reforco_centavos
+
+        return self.caixa_repository.reforco_caixa(caixa_validado['caixa_id'], reforco)

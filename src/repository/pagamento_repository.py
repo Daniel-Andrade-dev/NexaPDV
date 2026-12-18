@@ -132,3 +132,27 @@ class PagamentosRepository:
             return {
                 "sucesso": "Pagamento cancelado" if cur.rowcount > 0 else "Não foi possível cancelar o pagamento"
             }
+
+
+    @verificar_erros_banco
+    def total_pagamentos_feitos(self, caixa_id: int):
+
+        sql_query = """
+            SELECT
+                caixa_id,
+                forma_pagamento,
+                COALESCE(SUM(valor_total_centavos), 0) AS valor
+            FROM
+                pagamentos
+            WHERE
+                caixa_id = ? AND forma_pagamento IS NOT NULL
+            GROUP BY
+                caixa_id,
+                forma_pagamento
+        """
+
+        with ConnectionDataBase().connect_sql() as conn:
+            cur = conn.execute(sql_query, (caixa_id,))
+
+            pagamentos = cur.fetchall()
+            return [dict(pagamento) for pagamento in pagamentos]

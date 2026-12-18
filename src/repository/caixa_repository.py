@@ -90,3 +90,24 @@ class CaixaRepository:
             caixa = cur.fetchone()
 
             return dict(caixa) if caixa is not None else None
+
+
+    @verificar_erros_banco
+    def reforco_caixa(self, caixa_id: int, valor_reforco_centavos: int) -> dict:
+
+        sql_query = """
+            UPDATE
+                caixas
+            SET
+                valor_gaveta_centavos = ? 
+            WHERE
+                caixa_id = ? 
+        """
+
+        with ConnectionDataBase().connect_sql() as conn:
+            cur = conn.execute(sql_query, (valor_reforco_centavos, caixa_id))
+
+            return {
+                "sucesso": cur.rowcount > 0,
+                "msg": f"Valor de reforço inserido no caixa {caixa_id}"
+            }
