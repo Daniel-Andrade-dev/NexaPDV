@@ -4,19 +4,10 @@ from pathlib import Path
 
 from src.models.venda.venda import VendaFinalizada, VendaIniciada
 from src.classes.convert_precos import ConvertPrecos
-from src.services.relatorios_service.relatorios_caixas_service import RelatoriosCaixasService
-from src.services.relatorios_service.relatorio_venda_service import RelatorioVendasService
-from src.repository.venda_repository import VendaRepository
 
 LARGURA = 48
 
-
 class Comprovante:
-
-    def __init__(self):
-        self.caixa_service = RelatoriosCaixasService()
-        self.venda_relatorio_service = RelatorioVendasService()
-        self.venda_repository = VendaRepository()
 
     def criar_arquivo_comprovante(self, venda_iniciada: VendaIniciada, comprovante: str) -> dict:
         

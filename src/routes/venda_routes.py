@@ -101,10 +101,9 @@ def finalizar_vendas_pix(venda_iniciada_id: int):
         forma_pagamento=payload['forma_pagamento'],
         valor_total_centavos=valor_total_centavos['valor_total_centavos'],
         valor_pago_centavos=valor_total_centavos['valor_total_centavos'],
-        status=StatusVenda.CONCLUIDA
     )
 
-    resultado_service = venda_service.finalizar_venda_pix(payload['caixa_id'], venda_finalizada, venda_iniciada_id)
+    resultado_service = venda_service.finalizar_venda_pix(payload['caixa_id'], venda_finalizada, payload['pagamento_id'],venda_iniciada_id)
 
     if "error" in resultado_service:
         return jsonify(resultado_service), 400

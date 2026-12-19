@@ -241,10 +241,11 @@ class VendaService:
         return {"qrcode":img_base64}
 
     @medir_tempo_execucao
-    def finalizar_venda_pix(self, caixa_id: int, venda_finalizada: VendaFinalizada, venda_iniciada_id: int) -> dict | None:
+    def finalizar_venda_pix(self, caixa_id: int, venda_finalizada: VendaFinalizada, pagamento_id: int, venda_iniciada_id: int) -> dict | None:
 
-        dados_venda = self.validar_status.validar_status(venda_iniciada_id)
+        dados_venda = ValidatorVenda().validar_status(venda_iniciada_id)
         caixa_validado = ValidatorCaixa().validar_status_fechamento(caixa_id)
+        pagamento_buscado = PagamentoService().buscar_pagamento_id(pagamento_id)
         itens = self.venda_repository.buscar_itens_venda(venda_iniciada_id)
         forma_pagamento_invalido_pix = PagamentoInvalido().verificar_pagamento_pix_invalido(venda_finalizada.forma_pagamento)
         response = []
@@ -255,28 +256,22 @@ class VendaService:
 
         troco_centavos = 0
 
-       #caixa = Caixa.from_dict(caixa_validado, caixa_id)
         venda_iniciada = VendaIniciada.from_dict(dados_venda, venda_iniciada_id)
+        pagamento = Pagamento.from_dict(pagamento_buscado, pagamento_id)
 
         resultado_repository = self.venda_repository.finalizar_venda(
-            venda=venda_finalizada,
+            venda_finalizada=venda_finalizada,
             valor_total_centavos=dados_venda['valor_total_centavos'],
             troco_centavos=troco_centavos,
-            horario=datetime.now().strftime("%H:%M"),
-            data=datetime.now().strftime("%Y-%m-%d")
         )
 
         if temErros(resultado_repository): return resultado_repository
-        """
-        pagamentos_caixa = PagamentosCaixa(
-            pagamento_id=None,
-            caixa_id=dados_caixa['caixa_id'],
-            forma_pagamento=resultado_repository['pagamento']['forma'],
-            valor_total_venda_centavos=dados_venda['valor_total_centavos'],
-            valor_pago_centavos=resultado_repository['pagamento']['valor_pago_centavos']
+
+        resultado_pagamento = PagamentoService().atualizar_dados_pagamento(
+            venda_finalizada_id=resultado_repository['venda_finalizada_id'],
+            venda_finalizada=venda_finalizada,
+            pagamento=pagamento
         )
-        """
-        #registro_caixa = self.caixa_service.inserir_pagamentos_caixa(caixa, pagamentos_caixa, troco_centavos)
         status_venda_iniciada = self.venda_repository.atualizar_status_venda(venda_iniciada_id)
 
         comprovante = self.comprovante.modelo_comprovante(
@@ -296,7 +291,7 @@ class VendaService:
             "venda": resultado_repository,
             "msg_comprovante": self.comprovante.criar_arquivo_comprovante(venda_iniciada, comprovante),
             "status_venda_iniciada": status_venda_iniciada,
-            "resultado_pagamento_caixa": "EM REFATORAÇÃO"
+            "pagamento": resultado_pagamento
         })
 
         return VendaResponseFormat.response_api_venda_finalizada(response)

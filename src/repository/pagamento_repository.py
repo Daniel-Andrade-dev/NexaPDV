@@ -141,7 +141,7 @@ class PagamentosRepository:
             SELECT
                 caixa_id,
                 forma_pagamento,
-                COALESCE(SUM(valor_total_centavos), 0) AS valor
+                COALESCE(SUM(valor_total_centavos), 0) AS valor_centavos
             FROM
                 pagamentos
             WHERE
