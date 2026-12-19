@@ -13,6 +13,10 @@ A API permite gerenciar produtos, categorias, caixas e vendas.
 
 **Observação:** Os pagamentos são simulados.
 
+## Teste API
+- Para testar a API basta fazer o download do arquivo .json para testar as collections
+- a {{urlBase}} será: http://127.0.0.1:5000
+
 ## Tecnologias utilizadas
 
 - **Python**
