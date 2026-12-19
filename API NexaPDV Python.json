@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "API NexaPDV",
+    "name": "API NexaPDV Python",
     "description": null,
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -15,13 +15,10 @@
             "header": [],
             "description": "",
             "url": {
-              "raw": "http://127.0.0.1:5000/vendas/iniciar_vendas/{{caixa_id}}",
-              "protocol": "http",
+              "raw": "{{urlBase}}/vendas/iniciar_vendas/{{caixa_id}}",
+              "protocol": "",
               "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
+                "{{urlBase}}"
               ],
               "path": [
                 "vendas",
@@ -33,7 +30,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "",
+              "raw": "  {\n    \"itens\": [\n      {\n        \"codigo_produto\": 1,\n        \"quantidade_venda\": 1\n      }\n    ]\n  }",
               "options": {
                 "raw": {
                   "language": "json"
@@ -49,25 +46,22 @@
             "header": [],
             "description": "",
             "url": {
-              "raw": "http://127.0.0.1:5000/vendas/finalizar_vendas/{{venda_id}}",
-              "protocol": "http",
+              "raw": "{{urlBase}}/vendas/finalizar_vendas/{{venda_iniciada_id}}",
+              "protocol": "",
               "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
+                "{{urlBase}}"
               ],
               "path": [
                 "vendas",
                 "finalizar_vendas",
-                "{{venda_id}}"
+                "{{venda_iniciada_id}}"
               ],
               "query": [],
               "variable": []
             },
             "body": {
               "mode": "raw",
-              "raw": "",
+              "raw": "{\n  \"forma_pagamento\": \"credito\",\n  \"valor_dinheiro_centavos\": 0,\n  \"caixa_id\": {{caixa_id}},\n  \"pagamento_id\": {{pagamento_id}}\n}\n",
               "options": {
                 "raw": {
                   "language": "json"
@@ -83,13 +77,10 @@
             "header": [],
             "description": "",
             "url": {
-              "raw": "http://127.0.0.1:5000/vendas/qrcode/pix",
-              "protocol": "http",
+              "raw": "{{urlBase}}/vendas/qrcode/pix",
+              "protocol": "",
               "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
+                "{{urlBase}}"
               ],
               "path": [
                 "vendas",
@@ -108,13 +99,10 @@
             "header": [],
             "description": "",
             "url": {
-              "raw": "http://127.0.0.1:5000/vendas/cancelar_vendas/{{venda_iniciada_id}}",
-              "protocol": "http",
+              "raw": "{{urlBase}}/vendas/cancelar_vendas/{{venda_iniciada_id}}",
+              "protocol": "",
               "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
+                "{{urlBase}}"
               ],
               "path": [
                 "vendas",
@@ -123,6 +111,15 @@
               ],
               "query": [],
               "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pagamento_id\": {{pagamento_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -136,13 +133,10 @@
             },
             "description": "",
             "url": {
-              "raw": "http://127.0.0.1:5000/vendas/finalizar_vendas/pix/{{venda_iniciada_Id}}",
-              "protocol": "http",
+              "raw": "{{urlBase}}/vendas/finalizar_vendas/pix/{{venda_iniciada_Id}}",
+              "protocol": "",
               "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
+                "{{urlBase}}"
               ],
               "path": [
                 "vendas",
@@ -155,44 +149,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Consultar Comprovante",
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          },
-          "request": {
-            "method": "GET",
-            "header": [],
-            "description": "",
-            "url": {
-              "raw": "http://127.0.0.1:5000/vendas/consulta_comprovante/{{venda_iniciada_Id}}",
-              "protocol": "http",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
-              ],
-              "path": [
-                "vendas",
-                "consulta_comprovante",
-                "{{venda_iniciada_Id}}"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "",
+              "raw": "{\n  \"forma_pagamento\": \"pix\",\n  \"caixa_id\": {{caixa_id}},\n  \"pagamento_id\": {{pagamento_id}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -219,13 +176,10 @@
                     "header": [],
                     "description": "",
                     "url": {
-                      "raw": "http://127.0.0.1:5000/relatorios/produtos",
-                      "protocol": "http",
+                      "raw": "{{urlBase}}/relatorios/produtos",
+                      "protocol": "",
                       "host": [
-                        "127",
-                        "0",
-                        "0",
-                        "1:5000"
+                        "{{urlBase}}"
                       ],
                       "path": [
                         "relatorios",
@@ -245,13 +199,10 @@
                 "header": [],
                 "description": "",
                 "url": {
-                  "raw": "http://127.0.0.1:5000/produtos/{{codigo_produto}}",
-                  "protocol": "http",
+                  "raw": "{{urlBase}}/produtos/{{codigo_produto}}",
+                  "protocol": "",
                   "host": [
-                    "127",
-                    "0",
-                    "0",
-                    "1:5000"
+                    "{{urlBase}}"
                   ],
                   "path": [
                     "produtos",
@@ -262,7 +213,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "",
+                  "raw": "{\n  \"categoria_id\": 0, // Se informa 0 o produto não terá uma categoria\n  \"nome_produto\": \"Teste\",\n  \"preco_unitario_centavos\": 1000,\n  \"estoque\": 100,\n  \"status\": \"ativo\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -278,13 +229,10 @@
                 "header": [],
                 "description": "",
                 "url": {
-                  "raw": "http://127.0.0.1:5000/produtos",
-                  "protocol": "http",
+                  "raw": "{{urlBase}}/produtos",
+                  "protocol": "",
                   "host": [
-                    "127",
-                    "0",
-                    "0",
-                    "1:5000"
+                    "{{urlBase}}"
                   ],
                   "path": [
                     "produtos"
@@ -294,7 +242,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "",
+                  "raw": "{\n  \"categoria_id\": 0, // Informe 0 caso não tenha cadastrado nenhuma categoria.\n  \"nome_produto\": \"Teste\",\n  \"preco_unitario_centavos\": 1000,\n  \"estoque\": 1000,\n  \"status\": \"ativo\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -310,13 +258,10 @@
                 "header": [],
                 "description": "",
                 "url": {
-                  "raw": "http://127.0.0.1:5000/produtos/{{codigo_produto}}",
-                  "protocol": "http",
+                  "raw": "{{urlBase}}/produtos/{{codigo_produto}}",
+                  "protocol": "",
                   "host": [
-                    "127",
-                    "0",
-                    "0",
-                    "1:5000"
+                    "{{urlBase}}"
                   ],
                   "path": [
                     "produtos",
@@ -334,13 +279,10 @@
                 "header": [],
                 "description": "",
                 "url": {
-                  "raw": "http://127.0.0.1:5000/produtos/{{codigo_produto}}",
-                  "protocol": "http",
+                  "raw": "{{urlBase}}/produtos/{{codigo_produto}}",
+                  "protocol": "",
                   "host": [
-                    "127",
-                    "0",
-                    "0",
-                    "1:5000"
+                    "{{urlBase}}"
                   ],
                   "path": [
                     "produtos",
@@ -363,13 +305,10 @@
                 "header": [],
                 "description": "",
                 "url": {
-                  "raw": "http://127.0.0.1:5000/categorias",
-                  "protocol": "http",
+                  "raw": "{{urlBase}}/categorias",
+                  "protocol": "",
                   "host": [
-                    "127",
-                    "0",
-                    "0",
-                    "1:5000"
+                    "{{urlBase}}"
                   ],
                   "path": [
                     "categorias"
@@ -379,7 +318,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "",
+                  "raw": "{\n  \"categoria\": \"Categoria Teste\",\n  \"status\": \"ativa\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -395,13 +334,10 @@
                 "header": [],
                 "description": "",
                 "url": {
-                  "raw": "http://127.0.0.1:5000/categorias",
-                  "protocol": "http",
+                  "raw": "{{urlBase}}/categorias",
+                  "protocol": "",
                   "host": [
-                    "127",
-                    "0",
-                    "0",
-                    "1:5000"
+                    "{{urlBase}}"
                   ],
                   "path": [
                     "categorias"
@@ -418,13 +354,10 @@
                 "header": [],
                 "description": "",
                 "url": {
-                  "raw": "http://127.0.0.1:5000/categorias/{{categoria_id}}",
-                  "protocol": "http",
+                  "raw": "{{urlBase}}/categorias/{{categoria_id}}",
+                  "protocol": "",
                   "host": [
-                    "127",
-                    "0",
-                    "0",
-                    "1:5000"
+                    "{{urlBase}}"
                   ],
                   "path": [
                     "categorias",
@@ -435,7 +368,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "",
+                  "raw": "{\n  \"nome\": \"Teste\",\n  \"status\": \"ativa\" \n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -454,13 +387,10 @@
                 "header": [],
                 "description": "",
                 "url": {
-                  "raw": "http://127.0.0.1:5000/categorias/{{categoria_id}}",
-                  "protocol": "http",
+                  "raw": "{{urlBase}}/categorias/{{categoria_id}}",
+                  "protocol": "",
                   "host": [
-                    "127",
-                    "0",
-                    "0",
-                    "1:5000"
+                    "{{urlBase}}"
                   ],
                   "path": [
                     "categorias",
@@ -487,13 +417,10 @@
                 "header": [],
                 "description": "",
                 "url": {
-                  "raw": "http://127.0.0.1:5000/categorias/{{categoria_id}}",
-                  "protocol": "http",
+                  "raw": "{{urlBase}}/categorias/{{categoria_id}}",
+                  "protocol": "",
                   "host": [
-                    "127",
-                    "0",
-                    "0",
-                    "1:5000"
+                    "{{urlBase}}"
                   ],
                   "path": [
                     "categorias",
@@ -509,199 +436,6 @@
       ]
     },
     {
-      "name": "CAIXAS",
-      "item": [
-        {
-          "name": "Sangrias",
-          "item": [
-            {
-              "name": "Buscar Sangria",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "description": "",
-                "url": {
-                  "raw": "http://127.0.0.1:5000/caixas/sangria/{{sangria_id}}",
-                  "protocol": "http",
-                  "host": [
-                    "127",
-                    "0",
-                    "0",
-                    "1:5000"
-                  ],
-                  "path": [
-                    "caixas",
-                    "sangria",
-                    "{{sangria_id}}"
-                  ],
-                  "query": [],
-                  "variable": []
-                }
-              }
-            },
-            {
-              "name": "Realizar Sangria",
-              "request": {
-                "method": "PUT",
-                "header": [],
-                "description": "",
-                "url": {
-                  "raw": "http://127.0.0.1:5000/caixas/sangria/{{caixa_id}}",
-                  "protocol": "http",
-                  "host": [
-                    "127",
-                    "0",
-                    "0",
-                    "1:5000"
-                  ],
-                  "path": [
-                    "caixas",
-                    "sangria",
-                    "{{caixa_id}}"
-                  ],
-                  "query": [],
-                  "variable": []
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"sangria_id\": {{sangria_id}}\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "name": "Inserir Sangria",
-              "request": {
-                "method": "POST",
-                "header": [],
-                "description": "",
-                "url": {
-                  "raw": "http://127.0.0.1:5000/caixas/sangrias/{{caixa_id}}",
-                  "protocol": "http",
-                  "host": [
-                    "127",
-                    "0",
-                    "0",
-                    "1:5000"
-                  ],
-                  "path": [
-                    "caixas",
-                    "sangrias",
-                    "{{caixa_id}}"
-                  ],
-                  "query": [],
-                  "variable": []
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"valor_retirado_centavos\": 70\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "name": "Cadastro de Caixas",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "description": "",
-            "url": {
-              "raw": "http://127.0.0.1:5000/caixas",
-              "protocol": "http",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
-              ],
-              "path": [
-                "caixas"
-              ],
-              "query": [],
-              "variable": []
-            }
-          }
-        },
-        {
-          "name": "Abertura de Caixas",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "description": "",
-            "url": {
-              "raw": "http://127.0.0.1:5000/caixas/{{caixa_id}}",
-              "protocol": "http",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
-              ],
-              "path": [
-                "caixas",
-                "{{caixa_id}}"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"valor_inicial_centavos\": 1000\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Fechamento Caixa",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "description": "",
-            "url": {
-              "raw": "http://127.0.0.1:5000/caixas/fechamento/{{caixa_id}}",
-              "protocol": "http",
-              "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
-              ],
-              "path": [
-                "caixas",
-                "fechamento",
-                "{{caixa_id}}"
-              ],
-              "query": [],
-              "variable": []
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"valor_contado_centavos\": 12000\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
       "name": "Relatórios Vendas",
       "item": [
         {
@@ -711,13 +445,10 @@
             "header": [],
             "description": "",
             "url": {
-              "raw": "http://127.0.0.1:5000/relatorios/vendas_iniciadas",
-              "protocol": "http",
+              "raw": "{{urlBase}}/relatorios/vendas_iniciadas",
+              "protocol": "",
               "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
+                "{{urlBase}}"
               ],
               "path": [
                 "relatorios",
@@ -735,13 +466,10 @@
             "header": [],
             "description": "",
             "url": {
-              "raw": "http://127.0.0.1:5000/relatorios/vendas_finalizadas",
-              "protocol": "http",
+              "raw": "{{urlBase}}/relatorios/vendas_finalizadas",
+              "protocol": "",
               "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
+                "{{urlBase}}"
               ],
               "path": [
                 "relatorios",
@@ -759,13 +487,10 @@
             "header": [],
             "description": "",
             "url": {
-              "raw": "http://127.0.0.1:5000/relatorios/buscar/vendas_iniciadas/{{venda_iniciada_id}}",
-              "protocol": "http",
+              "raw": "{{urlBase}}/relatorios/buscar/vendas_iniciadas/{{venda_iniciada_id}}",
+              "protocol": "",
               "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
+                "{{urlBase}}"
               ],
               "path": [
                 "relatorios",
@@ -785,13 +510,10 @@
             "header": [],
             "description": "",
             "url": {
-              "raw": "http://127.0.0.1:5000/relatorios/buscar/vendas_finalizadas/{{venda_finalizada_id}}",
-              "protocol": "http",
+              "raw": "{{urlBase}}/relatorios/buscar/vendas_finalizadas/{{venda_finalizada_id}}",
+              "protocol": "",
               "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
+                "{{urlBase}}"
               ],
               "path": [
                 "relatorios",
@@ -807,30 +529,57 @@
       ]
     },
     {
-      "name": "Relatórios Caixas",
+      "name": "Operação de Caixa",
       "item": [
         {
-          "name": "Pagamentos Caixas",
+          "name": "Sangrias",
           "item": [
             {
-              "name": "Pagamentos Registrados",
+              "name": "Inserir Sangria",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "description": "",
+                "url": {
+                  "raw": "{{urlBase}}/caixas/sangria/{{caixa_id}}",
+                  "protocol": "",
+                  "host": [
+                    "{{urlBase}}"
+                  ],
+                  "path": [
+                    "caixas",
+                    "sangria",
+                    "{{caixa_id}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"valor_sangria_centavos\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Sangrias Feitas",
               "request": {
                 "method": "GET",
                 "header": [],
                 "description": "",
                 "url": {
-                  "raw": "http://127.0.0.1:5000/relatorios/caixas/pagamentos",
-                  "protocol": "http",
+                  "raw": "{{urlBase}}/caixas/sangrias",
+                  "protocol": "",
                   "host": [
-                    "127",
-                    "0",
-                    "0",
-                    "1:5000"
+                    "{{urlBase}}"
                   ],
                   "path": [
-                    "relatorios",
                     "caixas",
-                    "pagamentos"
+                    "sangrias"
                   ],
                   "query": [],
                   "variable": []
@@ -838,25 +587,43 @@
               }
             },
             {
-              "name": "Consultar Pagamento",
+              "name": "Valor Total das Sangrias",
               "request": {
                 "method": "GET",
                 "header": [],
                 "description": "",
                 "url": {
-                  "raw": "http://127.0.0.1:5000/relatorios/caixas/buscar_pagamento/{{pagamento_id}}",
-                  "protocol": "http",
+                  "raw": "{{urlBase}}/caixas/sangrias/total/{{caixa_id}}",
+                  "protocol": "",
                   "host": [
-                    "127",
-                    "0",
-                    "0",
-                    "1:5000"
+                    "{{urlBase}}"
                   ],
                   "path": [
-                    "relatorios",
                     "caixas",
-                    "buscar_pagamento",
-                    "{{pagamento_id}}"
+                    "sangrias",
+                    "total",
+                    "{{caixa_id}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                }
+              }
+            },
+            {
+              "name": "Consultar Sangria",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "description": "",
+                "url": {
+                  "raw": "{{urlBase}}caixas/sangria/{{sangria_id}}",
+                  "protocol": "",
+                  "host": [
+                    "{{urlBase}}caixas"
+                  ],
+                  "path": [
+                    "sangria",
+                    "{{sangria_id}}"
                   ],
                   "query": [],
                   "variable": []
@@ -866,23 +633,77 @@
           ]
         },
         {
-          "name": "Caixas Cadastrados",
+          "name": "Pagamentos",
+          "item": [
+            {
+              "name": "Total Pagamentos",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "description": "",
+                "url": {
+                  "raw": "{{urlBase}}/caixas/pagamentos/{{caixa_id}}",
+                  "protocol": "",
+                  "host": [
+                    "{{urlBase}}"
+                  ],
+                  "path": [
+                    "caixas",
+                    "pagamentos",
+                    "{{caixa_id}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar um Caixa",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{urlBase}}/caixas/cadastro",
+              "protocol": "",
+              "host": [
+                "{{urlBase}}"
+              ],
+              "path": [
+                "caixas",
+                "cadastro"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Caixa Teste\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Buscar Caixa ID",
           "request": {
             "method": "GET",
             "header": [],
             "description": "",
             "url": {
-              "raw": "http://127.0.0.1:5000/relatorios/caixas_cadastrados",
-              "protocol": "http",
+              "raw": "{{urlBase}}/caixas/{{caixa_id}}",
+              "protocol": "",
               "host": [
-                "127",
-                "0",
-                "0",
-                "1:5000"
+                "{{urlBase}}"
               ],
               "path": [
-                "relatorios",
-                "caixas_cadastrados"
+                "caixas",
+                "{{caixa_id}}"
               ],
               "query": [],
               "variable": []
@@ -890,18 +711,93 @@
           }
         },
         {
-          "name": "Buscar Caixa Cadastrado",
+          "name": "Abertura de Caixa",
           "request": {
-            "method": "GET",
+            "method": "PUT",
             "header": [],
             "description": "",
             "url": {
-              "raw": "",
+              "raw": "{{urlBase}}/caixas/abertura/{{caixa_id}}",
               "protocol": "",
-              "host": [],
-              "path": [],
+              "host": [
+                "{{urlBase}}"
+              ],
+              "path": [
+                "caixas",
+                "abertura",
+                "{{caixa_id}}"
+              ],
               "query": [],
               "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor_gaveta_centavos\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Fechamento de Caixa",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{urlBase}}/caixas/fechamento/{{caixa_id}}",
+              "protocol": "",
+              "host": [
+                "{{urlBase}}"
+              ],
+              "path": [
+                "caixas",
+                "fechamento",
+                "{{caixa_id}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor_contado_centavos\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reforço de Caixa",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{urlBase}}/caixas/reforco/{{caixa_id}}",
+              "protocol": "http",
+              "host": ["{{urlBase}}"],
+              "path": [
+                "caixas",
+                "reforco",
+                "{{caixa_id}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor_reforco_centavos\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }
@@ -910,48 +806,8 @@
   ],
   "variable": [
     {
-      "key": "caixa_id",
-      "value": "1",
-      "type": "default"
-    },
-    {
-      "key": "sangria_id",
-      "value": "2",
-      "type": "default"
-    },
-    {
-      "key": "venda_iniciada_id",
-      "value": "4",
-      "type": "default"
-    },
-    {
-      "key": "venda_id",
-      "value": "3",
-      "type": "default"
-    },
-    {
-      "key": "venda_iniciada_Id",
-      "value": "4",
-      "type": "default"
-    },
-    {
-      "key": "categoria_id",
-      "value": "",
-      "type": "default"
-    },
-    {
-      "key": "codigo_produto",
-      "value": "1",
-      "type": "default"
-    },
-    {
-      "key": "venda_finalizada_id",
-      "value": "",
-      "type": "default"
-    },
-    {
-      "key": "pagamento_id",
-      "value": "",
+      "key": "urlBase",
+      "value": "http://127.0.0.1:5000",
       "type": "default"
     }
   ]
