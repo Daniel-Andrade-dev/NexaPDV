@@ -1,21 +1,24 @@
 # NexaPDV
 
-Sistema de **Ponto de Venda (PDV)** com uma API para gerenciamento de
-produtos, categorias, caixas, vendas e relatórios. O projeto está sendo
-desenvolvido com foco nas regras de negócio e na organização do
-back-end.
+O **NexaPDV** é um sistema de Ponto de Venda (PDV) desenvolvido para simular o funcionamento de um caixa de supermercado.
 
-> **Status:** Em desenvolvimento.
+A API permite gerenciar produtos, categorias, caixas e vendas.
 
 ## Objetivos
 
--   Gerenciar produtos e categorias.
--   Controlar a abertura, movimentação e o fechamento de caixas.
--   Registrar vendas e seus itens.
--   Finalizar vendas com diferentes formas de pagamento, incluindo PIX OBS: Pagamentos são simulados.
--   Consultar relatórios de vendas, produtos e caixas.
+- Cadastrar e gerenciar produtos e categorias.
+- Abrir, movimentar e fechar caixas.
+- Registrar vendas e seus produtos.
+- Finalizar vendas com diferentes formas de pagamento, incluindo PIX.
 
-## Tecnologias e arquitetura
+**Observação:** Os pagamentos são simulados.
 
--   **Back-end:** Python com Flask.
--   **Banco de dados:** SQLite3.
+## Tecnologias utilizadas
+
+- **Python**
+- **Flask**
+- **SQLite3**
+
+## Sobre o projeto
+
+O projeto foi desenvolvido por curiosidade e com o objetivo de aprender, na prática, como funciona um sistema de PDV de supermercado, principalmente suas regras de negócio e o funcionamento do back-end.
